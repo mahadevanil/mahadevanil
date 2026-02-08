@@ -21,9 +21,9 @@
     <img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" />
 </a>
 </div>
-
+ <br><br>
+<img align="right" alt="GIF" src="code.gif" width="480" height="280" />
 <br><br>
-
 ### About Me
 I am a **Fullstack Flutter Developer** with 4 years of industry experience, currently pursuing an **M.Tech in Computer Science (Data Science & AI)** at CUSAT. I specialize in building high-performance mobile applications and integrating them with intelligent AI/ML models.
 
