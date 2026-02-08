@@ -21,10 +21,12 @@
     <img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" />
 </a>
 </div>
+
+<br><br>
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=26&duration=3000&pause=1500&color=FFFFFF&width=500&lines=About+Me)](https://git.io/typing-svg)
  <br><br>
 <img align="right" alt="GIF" src="code.gif" width="480" height="280" />
-<br><br>
-### About Me
+
 I am a **Fullstack Flutter Developer** with 4 years of industry experience, currently pursuing an **M.Tech in Computer Science (Data Science & AI)** at CUSAT. I specialize in building high-performance mobile applications and integrating them with intelligent AI/ML models.
 
 *  **Current Projects:** Macro Mind (Fitness AI), Kumble (CUSAT Dating App).
