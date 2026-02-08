@@ -55,14 +55,15 @@ I am a **Fullstack Flutter Developer** with 4 years of industry experience, curr
   </a>
 </p>
 
-<a href="https://github.com/anuraghazra/github-readme-stats"><img alt="Mahadev's Github Stats" src="https://github-readme-stats.vercel.app/api?username=mahadevanil&show_icons=true&include_all_commits=true&count_private=true&theme=react&hide_border=true&bg_color=2E3440&title_color=88C0D0&icon_color=81A1C1" height="192px"/></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="https://github.com/anuraghazra/github-readme-stats"><img alt="Languages" src="https://github-readme-stats.vercel.app/api/top-langs/?username=mahadevanil&langs_count=8&layout=compact&theme=nord&hide_border=true" height="192px"/></a>
+  <a href="https://github.com/anuraghazra/github-readme-stats"><img alt="Mahadev's Github Stats" src="https://denvercoder1-github-readme-stats.vercel.app/api/?username=mahadevanil&show_icons=true&include_all_commits=true&count_private=true&theme=react&hide_border=true&bg_color=2E3440&title_color=88C0D0&icon_color=81A1C1" height="192px"/></a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/anuraghazra/github-readme-stats"><img alt="Mahadev's Top Languages" src="https://denvercoder1-github-readme-stats.vercel.app/api/top-langs/?username=mahadevanil&langs_count=8&layout=compact&theme=nord&hide_border=true" height="192px"/></a>
 
 <br>
 
-<div align="center" width="100%">
+<!-- <div align="center" width="100%">
+  
   ![](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=nord&width=1200)
-</div>
+</div> -->
 
 > [!TIP]  
 > <a href="YOUR_LINKEDIN_URL_OR_DRIVE_LINK" download>Download my resume</a>
