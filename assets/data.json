@@ -1852,13 +1852,13 @@
   ],
   [
    "2026-12-05",
-   0,
-   0
+   3,
+   1
   ]
  ],
- "commits_all_time": 90,
+ "commits_all_time": 93,
  "followers": 8,
- "last_year_total": 183,
+ "last_year_total": 186,
  "login": "mahadevanil",
  "merged_prs": 1,
  "name": "Mahadev K Anil",
@@ -2082,7 +2082,9 @@
   },
   {
    "branch": "main",
-   "languages": {},
+   "languages": {
+    "Python": 71264
+   },
    "name": "mahadevanil",
    "notebooks": [],
    "private": false,
@@ -2307,5 +2309,5 @@
    "stars": 0
   }
  ],
- "total_repos": 31
+ "total_repos": 55
 }
