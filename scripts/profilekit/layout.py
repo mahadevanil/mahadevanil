@@ -21,7 +21,7 @@ MEDIA = {
 CALENDAR_WEEKS = {"wide": 53, "mid": 30, "narrow": 17}
 
 # Width of the small clickable cards (links) and project cards per size.
-LINK_CARD = {"wide": 160, "mid": 200, "narrow": 162}
+LINK_CARD = {"wide": 200, "mid": 200, "narrow": 162}
 PROJECT_CARD = {"wide": 412, "mid": 480, "narrow": 340}
 
 Measure = Callable[[str], float]

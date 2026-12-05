@@ -19,8 +19,9 @@ def test_narrow_query_is_tighter_than_mid():
 
 
 def test_cards_fit_their_columns():
-    # Five link cards side by side on desktop; two per row on phones.
-    assert 5 * layout.LINK_CARD["wide"] + 4 * 4 <= layout.WIDTHS["wide"]
+    # Four link cards per row on desktop, two per row on tablets and phones.
+    assert 4 * layout.LINK_CARD["wide"] + 3 * 4 <= layout.WIDTHS["wide"]
+    assert 2 * layout.LINK_CARD["mid"] + 4 <= layout.WIDTHS["mid"]
     assert 2 * layout.LINK_CARD["narrow"] + 4 <= layout.WIDTHS["narrow"]
     for size in layout.SIZES:
         assert layout.PROJECT_CARD[size] <= layout.WIDTHS[size]

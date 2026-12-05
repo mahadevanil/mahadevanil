@@ -41,8 +41,13 @@ def stackoverflow(accent: str, page: str) -> str:
             _stroke("M7 14.6h6M7.2 12.1l5.9 1.1M8 9.4l5.4 2.6M9.7 6.9l4.6 3.9M12 4.6l3.4 5", accent))
 
 
+def resume(accent: str, page: str) -> str:
+    return (_stroke("M5 3h7l4 4v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z", accent) +
+            _stroke("M12 3v4h4M7 10h6M7 13h6M7 16h3.5", accent, 1.4))
+
+
 ICONS = {"linkedin": linkedin, "email": email, "kaggle": kaggle,
-         "medium": medium, "stackoverflow": stackoverflow}
+         "medium": medium, "stackoverflow": stackoverflow, "resume": resume}
 
 
 def arrow(colour: str) -> str:

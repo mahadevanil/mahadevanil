@@ -16,7 +16,8 @@ exclude_languages: [HTML, CSS, SCSS, Sass, Less, Stylus, Markdown, TeX, XSLT, Pr
 # stars). fast-api-basics has a committed virtualenv: 75 MB of library code.
 exclude_repos: [fast-api-basics]
 
-# "Find me" cards, in order. icon is one of: linkedin, email, kaggle, medium, stackoverflow.
+# "Find me" cards, in order. icon is one of: linkedin, email, kaggle, medium,
+# stackoverflow, resume.
 links:
   - icon: linkedin
     label: LinkedIn
@@ -38,3 +39,9 @@ links:
     label: Stack Overflow
     handle: mahadev-anil
     url: https://stackoverflow.com/users/22573471/mahadev-anil
+  # To update the resume without changing this link, replace the file in
+  # Drive (Manage versions > Upload new version) instead of uploading anew.
+  - icon: resume
+    label: Resume
+    handle: PDF on Google Drive
+    url: https://drive.google.com/file/d/1z-H50hhAVrygLk_UalTDqLpgFKc4ctbx/view?usp=sharing
