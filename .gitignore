@@ -1,0 +1,8 @@
+# Local secrets (GitHub tokens for local builds). Never commit.
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

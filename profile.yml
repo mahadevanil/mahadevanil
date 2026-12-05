@@ -1,0 +1,40 @@
+# Who the README is about. Used by scripts/build.py.
+login: mahadevanil
+name: Mahadev K Anil
+title: Applied ML engineer · LLMs for code analysis
+location: Bengaluru, India
+
+# Count private repos' languages in the language bar (needs PROFILE_TOKEN).
+# Repo names never appear in the images either way.
+include_private_languages: false
+
+# Markup and data formats left out of the language bar. Notebooks are not
+# listed: only the code cells of .ipynb files are counted.
+exclude_languages: [HTML, CSS, SCSS, Sass, Less, Stylus, Markdown, TeX, XSLT, Procfile]
+
+# Repos left out of the language bar only (they still count as repos and
+# stars). fast-api-basics has a committed virtualenv: 75 MB of library code.
+exclude_repos: [fast-api-basics]
+
+# "Find me" cards, in order. icon is one of: linkedin, email, kaggle, medium, stackoverflow.
+links:
+  - icon: linkedin
+    label: LinkedIn
+    handle: mahadev-k-anil
+    url: https://www.linkedin.com/in/mahadev-k-anil-328baa224/
+  - icon: email
+    label: Email
+    handle: mahadev.k.anil.official@gmail.com
+    url: mailto:mahadev.k.anil.official@gmail.com
+  - icon: kaggle
+    label: Kaggle
+    handle: mahadevanil
+    url: https://www.kaggle.com/mahadevanil
+  - icon: medium
+    label: Medium
+    handle: "@rhythmhead97"
+    url: https://medium.com/@rhythmhead97
+  - icon: stackoverflow
+    label: Stack Overflow
+    handle: mahadev-anil
+    url: https://stackoverflow.com/users/22573471/mahadev-anil

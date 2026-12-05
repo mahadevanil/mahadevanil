@@ -1,0 +1,10 @@
+# "Things I've built" cards, in order. Add a project with three lines:
+#   - repo: name-of-repo          (or owner/name for someone else's repo)
+#     name: Shown title           (optional, defaults to the repo name)
+#     blurb: One line on what it does.
+# Language and stars come from GitHub. A repo that doesn't exist yet (or is
+# private) gets a "coming soon" tag instead.
+
+- repo: acor
+  name: acor
+  blurb: Cuts LLM bug-repair context with AST slicing; fix rate and cost per fix vs whole-file baseline.

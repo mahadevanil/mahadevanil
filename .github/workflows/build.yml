@@ -1,0 +1,76 @@
+name: Rebuild profile README
+
+on:
+  schedule:
+    # 01:41 UTC (07:11 IST). Off the top of the hour, when scheduled runs
+    # queue up the most and are most often delayed or dropped.
+    - cron: "41 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Never let two builds race to push. A queued run waits for the current one.
+concurrency:
+  group: profile-readme-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Test
+        run: python -m pytest -q
+
+      - name: Draw images and README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+        run: python scripts/build.py
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "Rebuild profile images ($(date -u +%F))"
+
+          # Someone may have pushed meanwhile (say, an edit to projects.yml).
+          # Rebase onto it and retry. If the rebase conflicts on generated
+          # files, keep the fresh data, take the latest config, and redraw.
+          cp assets/data.json "$RUNNER_TEMP/data.json"
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt), rebasing."
+            sleep $((attempt * 5))
+            git fetch origin "${GITHUB_REF_NAME}"
+            if ! git rebase "origin/${GITHUB_REF_NAME}"; then
+              git rebase --abort
+              git reset --hard "origin/${GITHUB_REF_NAME}"
+              cp "$RUNNER_TEMP/data.json" assets/data.json
+              python scripts/build.py --offline
+              git add README.md assets
+              git diff --cached --quiet && exit 0
+              git commit -m "Rebuild profile images ($(date -u +%F))"
+            fi
+          done
+          echo "::error::Could not push after 5 attempts."
+          exit 1

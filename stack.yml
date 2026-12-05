@@ -1,0 +1,7 @@
+# "Stack" chips, grouped. Order here is order on the page.
+- group: LLMs & agents
+  tools: [PyTorch, Hugging Face, vLLM, LangChain, RAG, Vertex AI]
+- group: ML
+  tools: [scikit-learn, XGBoost, pandas]
+- group: Engineering
+  tools: [Python, C, Dart/Flutter, FastAPI, Docker, GitHub Actions, GCP]
