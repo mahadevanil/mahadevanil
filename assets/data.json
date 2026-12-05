@@ -1905,7 +1905,22 @@
   }
  },
  "projects": {
-  "acor": null
+  "acor": null,
+  "code-space-drops": {
+   "language": "Python",
+   "stars": 0,
+   "url": "https://github.com/mahadevanil/code-space-drops"
+  },
+  "codequery-agent": {
+   "language": null,
+   "stars": 0,
+   "url": "https://github.com/mahadevanil/codequery-agent"
+  },
+  "urologic-cytology-ai": {
+   "language": "Jupyter Notebook",
+   "stars": 0,
+   "url": "https://github.com/mahadevanil/urologic-cytology-ai"
+  }
  },
  "public_repos": 31,
  "repos": [
