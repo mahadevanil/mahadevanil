@@ -111,51 +111,79 @@ def distill(c: Canvas, x, y, w, h, t: Theme) -> str:
             f"100%{{opacity:0;transform:scale(1.25)}}}}")
 
 
-SLICE = [(0.62, False), (0.80, True), (0.45, False), (0.70, True), (0.88, True),
-         (0.38, False), (0.66, False), (0.52, True)]
+TIERS = [("C0", 0.22), ("C1", 0.30), ("C2", 0.48), ("C3", 1.0)]
+START, PASS = 1, 2   # the router starts at C1; C1 fails, C2 passes
 
 
-def ast_slice(c: Canvas, x, y, w, h, t: Theme) -> str:
-    """A source file whose irrelevant lines fade away, leaving the slice the LLM sees."""
-    fw = w * 0.46
-    top, step = y + 7, 6
-    c.add(f'<rect x="{num(x + .5)}" y="{num(y + .5)}" width="{num(fw)}" height="{num(h - 17)}" rx="6" '
-          f'fill="none" stroke="{t.rule}"/>')
-    for i, (frac, keep) in enumerate(SLICE):
-        ly = top + i * step
-        indent = 10 + (8 if 0 < i < len(SLICE) - 1 and i % 3 else 0)
-        col = t.iris if keep else t.tint(t.muted, 0.55)
-        cls = "" if keep else ' class="cut"'
-        c.rect(x + indent, ly, (fw - indent - 10) * frac, 3.4, col, r=1.7, extra=cls)
-    c.add(f'<rect class="scan motion" x="{num(x + 3)}" y="{num(top - 1.8)}" width="{num(fw - 6)}" '
-          f'height="7" rx="2" fill="{t.turmeric}" opacity=".18"/>')
-    c.text(x + fw / 2, y + h - 2, "AST slice", 10, t.muted, anchor="middle")
+def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
+    """ACOR: a router picks the starting context tier before the first LLM
+    call; the tests decide, and a failing patch moves up one tier. Here the
+    router picks C1, C1 fails and C2 passes; C0 and C3 are never sent.
+    A still frame shows the C2 pass."""
+    loop = 6
+    tried = list(range(START, PASS + 1))
+    steps = len(tried)
+    lw = w * 0.5
+    label_w, row, bar_h = 34, 15, 8
+    top = y + (h - len(TIERS) * row) / 2 + 2
+    room = lw - label_w
+    css = []
+    ends = []
+    for k, (name, frac) in enumerate(TIERS):
+        ry = top + k * row
+        chosen = k == START
+        if chosen:   # the router's pick
+            c.add(f'<path d="M{num(x)} {num(ry)}l6 4l-6 4z" fill="{t.turmeric}"/>')
+        c.text(x + 10, ry + bar_h - 0.5, name, 9, t.turmeric if chosen else t.muted, "mono")
+        bw = room * frac
+        if k not in tried:
+            c.add(f'<rect x="{num(x + label_w + .5)}" y="{num(ry + .5)}" width="{num(bw - 1)}" '
+                  f'height="{bar_h - 1}" rx="2" fill="none" stroke="{t.rule}" stroke-dasharray="3 2"/>')
+            continue
+        i = k - START
+        c.rect(x + label_w, ry, bw, bar_h, t.tint(t.iris, 0.3), r=2)
+        on = k == PASS  # the still frame highlights the tier that passed
+        c.rect(x + label_w, ry, bw, bar_h, t.iris, r=2,
+               extra=f' class="h{i}"' + ("" if on else ' opacity="0"'))
+        ends.append((x + label_w + bw, ry + bar_h / 2))
+        a = i * 100 / steps
+        hold = 99 if k == PASS else a + 46
+        css.append(f".h{i}{{animation:h{i} {loop}s linear infinite}}"
+                   f"@keyframes h{i}{{0%,{a + 1:.1f}%{{opacity:0}}{a + 3:.1f}%,{hold:.1f}%{{opacity:1}}"
+                   f"{hold + 1:.1f}%,100%{{opacity:0}}}}")
 
-    lx, lw, lh = x + fw + 46, 56, 26
-    ly = y + (h - 17) / 2 - lh / 2
-    c.add(f'<path class="flow" d="M{num(x + fw + 8)} {num(ly + lh / 2)}H{num(lx - 7)}" stroke="{t.muted}" '
-          f'stroke-width="1.3" stroke-dasharray="3 3"/><path d="M{num(lx - 1)} {num(ly + lh / 2)}l-7 -4.5v9z" '
-          f'fill="{t.muted}"/>')
-    _box(c, lx, ly, lw, lh, "LLM", t.iris, t)
-    fx = lx + lw + 36
-    c.add(f'<path class="flow" d="M{num(lx + lw + 6)} {num(ly + lh / 2)}H{num(fx - 7)}" stroke="{t.muted}" '
-          f'stroke-width="1.3" stroke-dasharray="3 3"/><path d="M{num(fx - 1)} {num(ly + lh / 2)}l-7 -4.5v9z" '
-          f'fill="{t.muted}"/>')
-    r = 13
-    c.add(f'<g class="fix"><circle cx="{num(fx + r)}" cy="{num(ly + lh / 2)}" r="{r}" fill="none" '
-          f'stroke="{t.turmeric}" stroke-width="1.6"/><path d="M{num(fx + r - 6)} {num(ly + lh / 2)}'
-          f'l4.5 4.5l8 -9" fill="none" stroke="{t.turmeric}" stroke-width="2" stroke-linecap="round" '
-          f'stroke-linejoin="round"/></g>')
-    c.text(fx + r, y + h - 2, "fix", 10, t.muted, anchor="middle")
-    travel = (len(SLICE) - 1) * step
-    return (".cut{animation:cut 4s ease-in-out infinite}"
-            "@keyframes cut{0%,25%{opacity:1}45%,85%{opacity:.12}100%{opacity:1}}"
-            f".scan{{animation:scan 4s linear infinite}}@keyframes scan{{0%{{transform:translateY(0);opacity:.18}}"
-            f"40%{{transform:translateY({num(travel)}px);opacity:.18}}45%,100%{{transform:translateY({num(travel)}px);opacity:0}}}}"
-            "@keyframes flow{to{stroke-dashoffset:-12}}.flow{animation:flow 1s linear infinite}"
-            ".fix{transform-box:fill-box;transform-origin:center;animation:fix 4s ease-out infinite}"
-            "@keyframes fix{0%,55%{opacity:.25;transform:scale(.85)}65%,90%{opacity:1;transform:scale(1)}"
-            "100%{opacity:.25;transform:scale(.85)}}")
+    bx, bw_, bh = x + lw + 30, 44, 24
+    by = y + (h - bh) / 2
+    _box(c, bx, by, bw_, bh, "LLM", t.iris, t)
+    cy = by + bh / 2
+    for k, (ex, ey) in enumerate(ends):
+        a = k * 100 / steps
+        dx, dy = bx - 5 - (ex + 4), cy - ey
+        c.add(f'<circle class="p{k} motion" cx="{num(ex + 4)}" cy="{num(ey)}" r="3" fill="{t.iris}" opacity="0"/>')
+        css.append(f".p{k}{{animation:p{k} {loop}s ease-in-out infinite}}"
+                   f"@keyframes p{k}{{0%,{a + 3:.1f}%{{opacity:0;transform:translate(0,0)}}"
+                   f"{a + 5:.1f}%{{opacity:1}}{a + 22:.1f}%{{opacity:1;transform:translate({num(dx)}px,{num(dy)}px)}}"
+                   f"{a + 24:.1f}%,100%{{opacity:0;transform:translate({num(dx)}px,{num(dy)}px)}}}}")
+
+    rx = bx + bw_ + 30
+    c.add(f'<path d="M{num(bx + bw_ + 5)} {num(cy)}H{num(rx - 13 - 6)}" stroke="{t.muted}" stroke-width="1.3" '
+          f'stroke-dasharray="3 3"/><path d="M{num(rx - 13)} {num(cy)}l-7 -4.5v9z" fill="{t.muted}"/>')
+    r = 11
+    c.add(f'<circle cx="{num(rx + r - 13 + 13)}" cy="{num(cy)}" r="{r}" fill="none" stroke="{t.rule}" stroke-width="1.4"/>')
+    ox = rx + r
+    c.add(f'<path class="fail" opacity="0" d="M{num(ox - 4.5)} {num(cy - 4.5)}l9 9m0 -9l-9 9" stroke="{t.muted}" '
+          f'stroke-width="2" stroke-linecap="round"/>')
+    c.add(f'<path class="pass" d="M{num(ox - 5.5)} {num(cy)}l4 4l7.5 -8" fill="none" stroke="{t.turmeric}" '
+          f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
+    c.text(ox, y + h - 2, "tests", 10, t.muted, anchor="middle")
+    fail = "".join(f"{k * 100 / steps + 25:.1f}%{{opacity:0}}{k * 100 / steps + 27:.1f}%,"
+                   f"{k * 100 / steps + 45:.1f}%{{opacity:1}}{k * 100 / steps + 47:.1f}%{{opacity:0}}"
+                   for k in range(steps - 1))
+    a = (steps - 1) * 100 / steps
+    css.append(f".fail{{animation:fail {loop}s linear infinite}}@keyframes fail{{0%{{opacity:0}}{fail}100%{{opacity:0}}}}"
+               f".pass{{animation:pass {loop}s linear infinite}}"
+               f"@keyframes pass{{0%,{a + 25:.1f}%{{opacity:0}}{a + 27:.1f}%,99%{{opacity:1}}100%{{opacity:0}}}}")
+    return "".join(css)
 
 
 def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
@@ -181,7 +209,7 @@ def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
     return "".join(css)
 
 
-ARTS: dict[str, Art] = {"can-bus": can_bus, "distill": distill, "ast-slice": ast_slice, "drops": drops}
+ARTS: dict[str, Art] = {"can-bus": can_bus, "distill": distill, "cascade": cascade, "drops": drops}
 
 
 def band(c: Canvas, x, y, w, kind: str | None, t: Theme) -> float:
