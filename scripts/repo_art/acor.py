@@ -14,6 +14,7 @@ from pathlib import Path
 
 from art import (Canvas, Image, Theme, arrow, chips, measure, motion, node, num,
                  picture, tiles, wrap_text, write)
+from profilekit.glyphs import face
 from profilekit.layout import WIDTHS
 
 BASE = "docs/readme"
@@ -28,25 +29,79 @@ SAVINGS = [("Cheapest working tier per bug", 11152), ("C0, then C2", 25762),
            ("C0, then C1, then C2", 35307), ("C0, C1, C2, then whole file", 114394)]
 
 
-# --- hero: the router picks a start tier; the tests decide ---------------------
+# --- hero: one bug, step by step: start small, test, add context only on failure ---
 
-HERO_ALT = ("ACOR: Adaptive Context Optimization for LLM-based multi-language code defect "
-            "repair. M.Tech thesis at CUSAT, for Python and Java. Animation: four nested "
-            "context tiers, from C0 (the buggy function and its error) to C3 (code from other "
-            "files). Starting from C0, each patch that fails its tests makes ACOR add the next "
-            "tier: C0, C1 and C2 fail, and the C3 patch passes.")
+HERO_ALT = ("ACOR: Adaptive Context Optimization for LLM-based code defect repair. M.Tech "
+            "thesis at CUSAT; Python now, Java next. Animation, an illustration of the method "
+            "on one bug: the router starts at the smallest context tier, C0 (the buggy function "
+            "and its error). The patch fails the bug's failing test, so ACOR adds C1. The C1 "
+            "patch passes the failing test but breaks another test in the same file, so it is "
+            "rejected and ACOR adds C2. The C2 patch passes the failing test and the whole test "
+            "file, so it is accepted and ACOR stops. A meter shows prompt tokens sent so far "
+            "(148, then 306, then 654) against 1,720 for the whole file; these sizes are the "
+            "pilot's median prompt sizes. C3, code from other files, is planned.")
 
-TIERS = [("C0", "buggy function + error"), ("C1", "+ signatures of what it calls"),
-         ("C2", "+ their bodies + failing test"), ("C3", "+ code from other files")]
-START, PASS = 0, 3   # tiers tried: C0, C1 and C2 fail, C3 passes
-STEPS = PASS - START + 1
-SLOT = 100 / STEPS   # % of the loop per attempt
-LOOP = 3 * STEPS     # seconds
+# (tier, what it adds, median prompt tokens in the pilot: results/pilot_contexts.jsonl,
+# model tokenizer; C0 148, C2 348 and whole file 1,720 are also in PROGRESS.md 2026-11-01)
+HERO_TIERS = [("C0", "the buggy function + its error", 148),
+              ("C1", "+ signatures of the functions it uses", 158),
+              ("C2", "+ their bodies + the failing test", 348),
+              ("C3", "+ code from other files", None)]
+WHOLE_FILE = 1720
+# What the tests say at each step: (bug's failing test, whole test file); None = not run.
+HERO_STEPS = [(False, None), (True, False), (True, True)]
+HERO_CAPTIONS = [
+    "Start small. The router picks C0 before any LLM call. The patch still fails "
+    "the bug's test, so ACOR adds C1.",
+    "With C1 the bug's test passes, but another test in the same file breaks. "
+    "Rejected, so ACOR adds C2.",
+    "With C2 the bug's test and the whole test file pass. The patch is accepted, "
+    "and ACOR stops without sending the whole file.",
+]
+HERO_NOTE = ("Illustration of the method on one bug. Token sizes are median prompt sizes "
+             "from the pilot (20 BugsInPy bugs). C3 is planned.")
+STEP_S, HOLD_S = 4.5, 3.5
+LOOP = len(HERO_STEPS) * STEP_S + HOLD_S       # seconds per loop
+S = 100 * STEP_S / LOOP                         # % of the loop per step
+END = 99.0                                      # last moment before the loop resets
+
+
+def _show(cls: str, windows, fade: float = .6) -> str:
+    """CSS that makes .cls visible (opacity 1) only inside the given % windows."""
+    frames = ["0%{opacity:0}"]
+    for a, b in windows:
+        frames += [f"{a:.2f}%{{opacity:0}}", f"{a + fade:.2f}%{{opacity:1}}",
+                   f"{b:.2f}%{{opacity:1}}", f"{min(b + fade, 100):.2f}%{{opacity:0}}"]
+    frames.append("100%{opacity:0}")
+    return f".{cls}{{animation:{cls} {LOOP}s linear infinite}}@keyframes {cls}{{{''.join(frames)}}}"
+
+
+def _travel(cls: str, dx: float, dy: float, a: float, b: float) -> str:
+    """CSS that fades .cls in at a%, moves it by (dx, dy) until b%, then fades it out."""
+    end = f"transform:translate({num(dx)}px,{num(dy)}px)"
+    return (f".{cls}{{animation:{cls} {LOOP}s ease-in-out infinite}}@keyframes {cls}{{"
+            f"0%,{a:.2f}%{{opacity:0;transform:translate(0,0)}}{a + .6:.2f}%{{opacity:1}}"
+            f"{b:.2f}%{{opacity:1;{end}}}{b + .6:.2f}%,100%{{opacity:0;{end}}}}}")
+
+
+def _mark(c: Canvas, cx: float, cy: float, kind, t: Theme, cls: str = "") -> None:
+    """A result badge: tick (pass, iris), cross (fail, turmeric) or dash (not run)."""
+    col = {True: t.iris, False: t.turmeric, None: t.muted}[kind]
+    if kind is True:
+        glyph = f'<path d="M{num(cx - 4.5)} {num(cy + .2)}l3.2 3.3l6 -6.6" fill="none"'
+    elif kind is False:
+        glyph = f'<path d="M{num(cx - 3.6)} {num(cy - 3.6)}l7.2 7.2m0 -7.2l-7.2 7.2" fill="none"'
+    else:
+        glyph = f'<path d="M{num(cx - 3.8)} {num(cy)}h7.6" fill="none"'
+    attr = f' class="{cls}"' if cls else ""
+    c.add(f'<g{attr}><circle cx="{num(cx)}" cy="{num(cy)}" r="9" fill="{t.tint(col, .16)}"/>'
+          f'{glyph} stroke="{col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>')
 
 
 def hero(size: str, t: Theme) -> str:
     W = WIDTHS[size]
     c = Canvas(W)
+    wide = size == "wide"
     title_px = {"wide": 38, "mid": 32, "narrow": 30}[size]
     sub_px = {"wide": 16, "mid": 15, "narrow": 14}[size]
     y = title_px
@@ -55,140 +110,175 @@ def hero(size: str, t: Theme) -> str:
     for line in wrap_text(sub, W, lambda s: measure(s, sub_px)):
         y += sub_px + 9
         c.text(0, y, line, sub_px, t.muted)
-    y = chips(c, y + 18, ["M.Tech thesis · CUSAT", "Python and Java", "Qwen2.5-Coder-7B on Kaggle"], t)
+    y = chips(c, y + 18, ["M.Tech thesis · CUSAT", "Python now, Java next", "Qwen2.5-Coder-7B on Kaggle"], t)
 
-    wide = size == "wide"
-    area = W * 0.6 if wide else W
-    row, bar_h = 30, 14
-    top = y + 34
-    c.text(0, top - 12, "context tiers, each containing the one before", 11, t.muted)
-    desc_w = max(measure(d, 11.5) for _, d in TIERS)
-    tag_w = 46
-    room = area - tag_w - desc_w - 14
-    css, ends = [], []
-    for k, (name, desc) in enumerate(TIERS):
-        ry = top + k * row
-        chosen = k == START
-        if chosen:
+    css = []
+    steps = len(HERO_STEPS)
+    final = steps - 1
+
+    def window(k, start=0.0, stop=1.0):
+        """% window inside step k; the last step's window holds until the loop ends."""
+        a = k * S + start * S
+        b = END if (k == final and stop == 1.0) else k * S + stop * S - .6
+        return a, b
+
+    # -- the tiers, each with its name, what it adds, its size and a bar -------------------
+    area = W * 0.53 if wide else W
+    top = y + 44
+    c.text(0, top - 16, "Context tiers: each one adds to the one before", 11, t.muted)
+    row, bar_h, bx = 40, 12, 16
+    max_bar = area - bx - 34
+    sizes = [tok for _, _, tok in HERO_TIERS if tok]
+
+    def bar_w(tok):
+        return max_bar * math.sqrt(tok / WHOLE_FILE)   # area-like: sqrt keeps small tiers visible
+
+    enters = []
+    for k, (name, desc, tok) in enumerate(HERO_TIERS + [("WF", "Whole file: the usual baseline", WHOLE_FILE)]):
+        ry = top + k * row + (8 if name == "WF" else 0)
+        tried = k < steps
+        planned = tok is None
+        ink = t.ink if tried else t.muted
+        if k == 0:
             c.add(f'<path d="M0 {num(ry + 2)}l8 5l-8 5z" fill="{t.turmeric}"/>')
-        c.text(14, ry + 11.5, name, 12, t.turmeric if chosen else t.ink, "mono")
-        bw = room * (0.32 + 0.68 * k / (len(TIERS) - 1))
-        bx = tag_w
-        if START <= k <= PASS:
-            i = k - START
-            c.rect(bx, ry, bw, bar_h, t.tint(t.iris, 0.3), r=3)
-            on = k == PASS
-            c.rect(bx, ry, bw, bar_h, t.iris, r=3, extra=f' class="h{i}"' + ("" if on else ' opacity="0"'))
-            a = i * SLOT
-            hold = 99 if on else a + SLOT * .92
-            css.append(f".h{i}{{animation:h{i} {LOOP}s linear infinite}}@keyframes h{i}{{0%,{a + .5:.1f}%{{opacity:0}}"
-                       f"{a + 1.5:.1f}%,{hold:.1f}%{{opacity:1}}{hold + .8:.1f}%,100%{{opacity:0}}}}")
-            ends.append((bx + bw, ry + bar_h / 2))
-        else:
-            c.add(f'<rect x="{num(bx + .5)}" y="{num(ry + .5)}" width="{num(bw - 1)}" height="{bar_h - 1}" '
+        if name != "WF":
+            c.text(bx, ry + 11, name, 12, t.turmeric if k == 0 else ink, "mono")
+        c.text(bx + (0 if name == "WF" else 28), ry + 11, desc, 11.5, ink)
+        c.text(area - 4, ry + 11, "planned" if planned else f"{tok:,} tokens", 10.5, t.muted,
+               "text" if planned else "mono", anchor="end")
+        by = ry + 18
+        if planned:
+            w = max_bar * 0.62
+            c.add(f'<rect x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" height="{bar_h - 1}" '
                   f'rx="3" fill="none" stroke="{t.rule}" stroke-dasharray="4 3"/>')
-        _code_lines(c, bx, ry, bw, t)
-        c.text(bx + bw + 10, ry + 11, desc, 11.5, t.ink if START <= k <= PASS else t.muted)
-    c.add(f'<path d="M0 {num(top + len(TIERS) * row - 3)}l7 4.5l-7 4.5z" fill="{t.turmeric}"/>')
-    c.text(12, top + len(TIERS) * row + 5, "the router's pick, made before the first LLM call", 10.5, t.muted)
-    tiers_bottom = top + len(TIERS) * row + 10
+            continue
+        w = bar_w(tok)
+        if name == "WF":
+            c.rect(bx, by, w, bar_h, t.empty, r=3)
+            c.add(f'<rect x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" height="{bar_h - 1}" '
+                  f'rx="3" fill="none" stroke="{t.rule}" stroke-dasharray="4 3"/>')
+            continue
+        c.rect(bx, by, w, bar_h, t.tint(t.iris, 0.28), r=3)
+        c.rect(bx, by, w, bar_h, t.iris, r=3, extra=f' class="h{k}"')
+        css.append(_show(f"h{k}", [(k * S, END)]))   # stays lit: later prompts include it
+        _code_lines(c, bx, by - 1, w, t)
+        # the verdict stays next to the tier once its patch has been tested
+        _mark(c, bx + w + 15, by + bar_h / 2, HERO_STEPS[k][1] if HERO_STEPS[k][0] else False, t, f"m{k}")
+        css.append(_show(f"m{k}", [(k * S + .62 * S, END)]))
+        enters.append((bx + w, by + bar_h / 2))
+    tiers_bottom = top + (len(HERO_TIERS) + 1) * row + 8
+    c.text(12, tiers_bottom + 4, "the router's start tier, chosen before the first LLM call", 10.5, t.muted)
+    c.add(f'<path d="M0 {num(tiers_bottom - 4.5)}l7 4.5l-7 4.5z" fill="{t.turmeric}"/>')
+    tiers_bottom += 10
 
-    # LLM and tests: to the right on wide, below on mid and narrow
-    bw_, bh = 64, 34
+    # -- the LLM and the tests: to the right on wide, below on mid and narrow ------------
     if wide:
-        bx, by = W * 0.68, top + (len(TIERS) * row - bh) / 2 - 6
-        rx = W - 60
+        rx0 = area + 74
+        rw = W - rx0
+        lw, lh = 160, 46
+        lx, ly = rx0 + (rw - lw) / 2, top - 6
+        tw, th = rw, 92
+        tx, ty = rx0, ly + lh + 52
     else:
-        by = tiers_bottom + 26
-        bx, rx = W * 0.22, W * 0.62
-    node(c, bx, by, bw_, bh, "LLM", "", t, stroke=t.iris)
-    if not wide:
-        arrow(c, bx + bw_ / 2, tiers_bottom + 2, bx + bw_ / 2, by - 4, t)
-    cy = by + bh / 2
-    arrow(c, bx + bw_ + 6, cy, rx - 26, cy, t)
-    r = 18
-    cx = rx
-    c.add(f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{r}" fill="none" stroke="{t.rule}" stroke-width="1.5"/>')
-    c.add(f'<path class="fail" opacity="0" d="M{num(cx - 7)} {num(cy - 7)}l14 14m0 -14l-14 14" stroke="{t.muted}" '
-          f'stroke-width="2.6" stroke-linecap="round"/>')
-    c.add(f'<path class="pass" d="M{num(cx - 8.5)} {num(cy)}l6 6l11 -12" fill="none" stroke="{t.turmeric}" '
-          f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
-    c.text(cx, cy + r + 16, "tests", 11, t.muted, anchor="middle")
-    # the LLM pulses as each prompt arrives, and a patch travels to the tests
-    pulse = "".join(f"{i * SLOT + SLOT * .38:.1f}%{{opacity:0;transform:scale(.9)}}"
-                    f"{i * SLOT + SLOT * .41:.1f}%{{opacity:1}}{i * SLOT + SLOT * .5:.1f}%{{opacity:0;transform:scale(1.25)}}"
-                    for i in range(STEPS))
-    c.add(f'<rect class="lp motion" x="{num(bx - 5)}" y="{num(by - 5)}" width="{bw_ + 10}" height="{bh + 10}" '
+        lw, lh = min(130, W * 0.3), 46
+        tx = lw + 40
+        tw, th = W - tx, 92
+        ty = tiers_bottom + 26
+        lx, ly = 0, ty + (th - lh) / 2
+    node(c, lx, ly, lw, lh, "LLM", "Qwen2.5-Coder-7B", t, stroke=t.iris, sub_px=10.5)
+    c.add(f'<rect x="{num(tx + .5)}" y="{num(ty + .5)}" width="{num(tw - 1)}" height="{th - 1}" rx="10" '
+          f'fill="none" stroke="{t.rule}" stroke-width="1.3"/>')
+    c.text(tx + 14, ty + 22, "Tests", 13, t.ink, "bold")
+    c.text(tx + tw - 12, ty + 22, "accept only if both pass", 10.5, t.muted, anchor="end")
+    checks = [("the bug's failing test", ty + 48), ("the whole test file", ty + 74)]
+    for label, cy in checks:
+        c.text(tx + 14, cy + 4, label, 11.5, t.ink)
+    mx = tx + tw - 24
+    for k, verdict in enumerate(HERO_STEPS):
+        for j, (kind, (_, cy)) in enumerate(zip(verdict, checks)):
+            cls = f"t{k}{j}" + ("" if k == final else " motion")
+            _mark(c, mx, cy, kind, t, cls)
+            if kind is None:
+                c.text(mx - 15, cy + 3.5, "not run", 10, t.muted, anchor="end", extra=f' class="{cls}"')
+            css.append(_show(f"t{k}{j}", [window(k, .58 + .06 * j)]))
+    if wide:
+        arrow(c, lx + lw / 2, ly + lh + 4, lx + lw / 2, ty - 5, t)
+        llm_in, llm_out, tests_in = (lx - 10, ly + lh / 2), (lx + lw / 2, ly + lh + 8), (lx + lw / 2, ty - 16)
+        # failures go back to the tiers
+        fy = ty + th / 2
+        c.add(f'<path class="flow" d="M{num(tx - 4)} {num(fy)}H{num(area + 8)}" fill="none" '
+              f'stroke="{t.turmeric}" stroke-width="1.4" stroke-dasharray="4 4"/>'
+              f'<path d="M{num(area + 2)} {num(fy)}l7 -4.5v9z" fill="{t.turmeric}"/>')
+        c.text((tx + area) / 2, fy + 17, "fail:", 10.5, t.turmeric, anchor="middle")
+        c.text((tx + area) / 2, fy + 31, "next tier", 10.5, t.turmeric, anchor="middle")
+        scene_bottom = max(tiers_bottom, ty + th)
+    else:
+        arrow(c, lx + lw + 6, ly + lh / 2, tx - 6, ly + lh / 2, t)
+        llm_in, llm_out, tests_in = (lx + lw / 2, ly - 10), (lx + lw + 8, ly + lh / 2), (tx - 18, ly + lh / 2)
+        scene_bottom = ty + th
+
+    # the LLM pulses when each prompt arrives
+    c.add(f'<rect class="lp motion" x="{num(lx - 5)}" y="{num(ly - 5)}" width="{lw + 10}" height="{lh + 10}" '
           f'rx="14" fill="none" stroke="{t.iris}" stroke-width="2"/>')
+    pulse = "".join(f"{k * S + .30 * S:.2f}%{{opacity:0;transform:scale(.94)}}"
+                    f"{k * S + .33 * S:.2f}%{{opacity:1}}{k * S + .44 * S:.2f}%{{opacity:0;transform:scale(1.18)}}"
+                    for k in range(steps))
     css.append(f".lp{{transform-box:fill-box;transform-origin:center;animation:lp {LOOP}s ease-out infinite}}"
                f"@keyframes lp{{0%{{opacity:0}}{pulse}100%{{opacity:0}}}}")
-    run = (cx - r - 8) - (bx + bw_ + 6) - 10
-    for i in range(STEPS):
-        a = i * SLOT
-        c.add(f'<g class="q{i} motion" opacity="0"><rect x="{num(bx + bw_ + 6)}" y="{num(cy - 5)}" width="10" height="10" '
-              f'rx="2.5" fill="{t.turmeric}"/></g>')
-        css.append(f".q{i}{{animation:q{i} {LOOP}s ease-in-out infinite}}@keyframes q{i}{{0%,{a + SLOT * .42:.1f}%"
-                   f"{{opacity:0;transform:translateX(0)}}{a + SLOT * .44:.1f}%{{opacity:1}}{a + SLOT * .5:.1f}%"
-                   f"{{opacity:1;transform:translateX({num(run)}px)}}{a + SLOT * .52:.1f}%,100%{{opacity:0;"
-                   f"transform:translateX({num(run)}px)}}}}")
-    # cost meter: tokens spent so far, growing with every attempt
-    sizes = [0.32 + 0.68 * k / (len(TIERS) - 1) for k in range(START, PASS + 1)]
-    cum = [sum(sizes[:i + 1]) / sum(sizes) for i in range(STEPS)]
-    if wide:
-        mx, mw, my = bx, W - bx, top + 4
-        c.text(mx, top - 12, "tokens spent so far", 11, t.muted)
-    else:
-        mx, my = 96, cy + r + 34
-        mw = W - mx
-        c.text(0, my + 7.5, "tokens spent", 11, t.muted)
-    c.rect(mx, my, mw, 8, t.empty, r=4)
-    steps_css = "".join(f"{i * SLOT + SLOT * .4:.1f}%{{transform:scaleX({cum[i - 1] if i else 0:.3f})}}"
-                        f"{i * SLOT + SLOT * .46:.1f}%{{transform:scaleX({cum[i]:.3f})}}" for i in range(STEPS))
-    c.rect(mx, my, mw, 8, t.iris, r=4, extra=' class="cost"')
-    css.append(f".cost{{transform-box:fill-box;transform-origin:left center;animation:cost {LOOP}s linear infinite}}"
-               f"@keyframes cost{{0%{{transform:scaleX(0)}}{steps_css}99%{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}")
-    # the loop back: failing tests add the next tier
-    if wide:
-        # under the LLM and back left to the tiers
-        ly = cy + r + 30
-        lx1 = area + 2
-        c.add(f'<path class="flow" d="M{num(cx)} {num(cy + r + 22)}V{num(ly)}H{num(lx1 + 6)}" fill="none" '
-              f'stroke="{t.turmeric}" stroke-width="1.4" stroke-dasharray="4 4"/>'
-              f'<path d="M{num(lx1)} {num(ly)}l7 -4.5v9z" fill="{t.turmeric}"/>')
-        c.text((cx + lx1) / 2, ly - 6, "fail: add the next tier", 11, t.turmeric, anchor="middle")
-        bottom = ly + 6
-    else:
-        # out to the right and up into the tier list
-        ex = W - 6
-        up = tiers_bottom - 14
-        c.add(f'<path class="flow" d="M{num(cx + r + 3)} {num(cy)}H{num(ex)}V{num(up + 6)}" fill="none" '
-              f'stroke="{t.turmeric}" stroke-width="1.4" stroke-dasharray="4 4"/>'
-              f'<path d="M{num(ex)} {num(up)}l-4.5 7h9z" fill="{t.turmeric}"/>')
-        c.text(ex - 8, cy - 6, "fail: next tier", 11, t.turmeric, anchor="end")
-        bottom = my + 12
-
-    for i, (ex, ey) in enumerate(ends):
-        a = i * SLOT
-        dx, dy = bx - 8 - (ex + 13), cy - ey
-        c.add(f'<g class="p{i} motion" opacity="0"><rect x="{num(ex + 2)}" y="{num(ey - 7)}" width="11" height="14" '
+    # a prompt travels from the tier to the LLM, then a patch from the LLM to the tests
+    for k, (ex, ey) in enumerate(enters):
+        c.add(f'<g class="p{k} motion" opacity="0"><rect x="{num(ex + 4)}" y="{num(ey - 6)}" width="22" height="12" '
+              f'rx="3" fill="{t.iris}"/><path d="M{num(ex + 8)} {num(ey - 2)}h10M{num(ex + 8)} {num(ey + 2)}h7" '
+              f'stroke="{t.page}" stroke-width="1.3" stroke-linecap="round"/></g>')
+        css.append(_travel(f"p{k}", llm_in[0] - (ex + 15), llm_in[1] - ey, k * S + .06 * S, k * S + .30 * S))
+        px, py = llm_out
+        c.add(f'<g class="q{k} motion" opacity="0"><rect x="{num(px - 6)}" y="{num(py - 8)}" width="12" height="16" '
               f'rx="2" fill="{t.page}" stroke="{t.iris}" stroke-width="1.3"/>'
-              f'<path d="M{num(ex + 4.5)} {num(ey - 3)}h6M{num(ex + 4.5)} {num(ey)}h4M{num(ex + 4.5)} {num(ey + 3)}h5" '
+              f'<path d="M{num(px - 3)} {num(py - 4)}h6M{num(px - 3)} {num(py)}h4M{num(px - 3)} {num(py + 4)}h5" '
               f'stroke="{t.iris}" stroke-width="1.2"/></g>')
-        css.append(f".p{i}{{animation:p{i} {LOOP}s ease-in-out infinite}}@keyframes p{i}{{0%,{a + SLOT * .04:.1f}%"
-                   f"{{opacity:0;transform:translate(0,0)}}{a + SLOT * .1:.1f}%{{opacity:1}}{a + SLOT * .4:.1f}%{{opacity:1;"
-                   f"transform:translate({num(dx)}px,{num(dy)}px)}}{a + SLOT * .44:.1f}%,100%{{opacity:0;"
-                   f"transform:translate({num(dx)}px,{num(dy)}px)}}}}")
-    # the result shows in the second half of each attempt: a cross for every tier but the last
-    fails = "".join(f"{i * SLOT + SLOT * .48:.1f}%{{opacity:0}}{i * SLOT + SLOT * .52:.1f}%,"
-                    f"{i * SLOT + SLOT * .9:.1f}%{{opacity:1}}{i * SLOT + SLOT * .94:.1f}%{{opacity:0}}"
-                    for i in range(STEPS - 1))
-    last = (STEPS - 1) * SLOT
-    css.append(f".fail{{animation:fail {LOOP}s linear infinite}}@keyframes fail{{0%{{opacity:0}}{fails}"
-               f"100%{{opacity:0}}}}"
-               f".pass{{animation:pass {LOOP}s linear infinite}}@keyframes pass{{0%,{last + SLOT * .48:.1f}%"
-               f"{{opacity:0}}{last + SLOT * .52:.1f}%,99%{{opacity:1}}100%{{opacity:0}}}}")
+        css.append(_travel(f"q{k}", tests_in[0] - px, tests_in[1] - py, k * S + .40 * S, k * S + .56 * S))
+
+    # -- caption: what is happening at each step ----------------------------------------
+    cap_y = scene_bottom + 34
+    cap_px = 12.5
+    lines = [wrap_text(text, W - 34, lambda s: measure(s, cap_px)) for text in HERO_CAPTIONS]
+    for k, cap in enumerate(lines):
+        cls = f"c{k}" + ("" if k == final else " motion")
+        badge = t.iris if all(HERO_STEPS[k]) else t.turmeric
+        c.add(f'<g class="{cls}"><circle cx="11" cy="{num(cap_y - 4.5)}" r="11" fill="{badge}"/>')
+        c.text(11, cap_y, str(k + 1), 11.5, t.page, "bold", anchor="middle")
+        for i, line in enumerate(cap):
+            c.text(32, cap_y + i * 18, line, cap_px, t.ink)
+        c.add("</g>")
+        css.append(_show(f"c{k}", [window(k, .02)]))
+    y = cap_y + max(len(cap) for cap in lines) * 18 + 16
+
+    # -- meter: prompt tokens sent so far, against the whole file -----------------------
+    c.text(0, y, "Prompt tokens sent so far", 11, t.muted)
+    my = y + 9
+    label_w = face("mono").width(f"whole file {WHOLE_FILE:,}", 10.5, 0) + 12
+    mw = W - label_w
+    c.rect(0, my, mw, 10, t.empty, r=5)
+    cum = [sum(sizes[:k + 1]) for k in range(steps)]
+    fill = mw * cum[-1] / WHOLE_FILE
+    c.rect(0, my, fill, 10, t.iris, r=5, extra=' class="cost"')
+    keys = "".join(f"{k * S + .08 * S:.2f}%{{transform:scaleX({(cum[k - 1] if k else 0) / cum[-1]:.3f})}}"
+                   f"{k * S + .22 * S:.2f}%{{transform:scaleX({cum[k] / cum[-1]:.3f})}}" for k in range(steps))
+    css.append(f".cost{{transform-box:fill-box;transform-origin:left center;animation:cost {LOOP}s ease-in-out infinite}}"
+               f"@keyframes cost{{0%{{transform:scaleX(0)}}{keys}{END}%{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}")
+    c.line(mw + .5, my - 4, mw + .5, my + 14, t.muted, 1.2)
+    c.text(mw + 6, my + 9, f"whole file {WHOLE_FILE:,}", 10.5, t.muted, "mono")
+    for k, total in enumerate(cum):
+        cls = f"v{k}" + ("" if k == final else " motion")
+        c.text(mw * total / WHOLE_FILE + 6, my + 9, f"{total:,}", 11, t.ink, "mono", extra=f' class="{cls}"')
+        css.append(_show(f"v{k}", [window(k, .22)]))
+    y = my + 10
+    for line in wrap_text(HERO_NOTE, W, lambda s: measure(s, 10.5)):
+        y += 16
+        c.text(0, y, line, 10.5, t.muted)
+
     motion(c, "".join(css))
-    c.height = max(bottom, tiers_bottom) + 4
+    c.height = y + 6
     return c.render(HERO_ALT)
 
 
@@ -206,16 +296,20 @@ def _code_lines(c: Canvas, x, y, w, t: Theme) -> None:
 # --- at a glance --------------------------------------------------------------
 
 GLANCE_ALT = ("At a glance: context extraction finds 89.4% of in-file dependencies; 52 real "
-              "BugsInPy bugs reproduced; 80 pilot patches generated and tested; and starting "
-              "each bug at its cheapest working tier used about 90% fewer tokens in the pilot.")
+              "BugsInPy bugs reproduced; 80 repair attempts in the pilot (20 bugs, 4 contexts "
+              "each); and on the 4 bugs the pilot fixed correctly, the cheapest correct context "
+              "used 58% fewer tokens than the whole file (8,259 against 19,593; best case, "
+              "chosen after the fact).")
 
 
 def glance(size: str, t: Theme) -> str:
     c = Canvas(WIDTHS[size])
+    # 58%: 8,259 tokens (cheapest correct context, the 4 correctly fixed bugs) against
+    # 19,593 (whole file on the same 4 bugs); results/pilot_results.jsonl + pilot_review.jsonl.
     items = [("89.4", "%", "of in-file dependencies found by MSCE", False),
              ("52", "", "real BugsInPy bugs reproduced", False),
-             ("80", "", "pilot patches generated and tested", False),
-             ("~90", "%", "fewer tokens at the cheapest working tier (pilot)", True)]
+             ("80", "", "repair attempts in the pilot: 20 bugs x 4 contexts", False),
+             ("58", "%", "fewer tokens than the whole file (best case)", True)]
     c.height = tiles(c, 0, items, {"wide": 4, "mid": 2, "narrow": 2}[size], t)
     return c.render(GLANCE_ALT)
 
@@ -223,14 +317,15 @@ def glance(size: str, t: Theme) -> str:
 # --- architecture ---------------------------------------------------------------
 
 ARCH_ALT = ("Architecture. Input: a buggy program and a failing test. MSCE builds nested context "
-            "tiers C0 to C3 with Tree-sitter. DCRR, the router, picks the cheapest starting tier "
-            "from failure signals, with no LLM call. TBP packs the tier into a token budget. "
-            "The LLM writes a patch. PVF runs the tests: a pass stops, a failure goes back to "
-            "TBP with the next tier.")
+            "tiers with Tree-sitter: C0 to C2 now, C3 planned. DCRR, the router, picks the "
+            "cheapest starting tier from failure signals, with no LLM call. TBP (planned) packs "
+            "the tier into a token budget. The LLM writes a patch. PVF runs the bug's failing "
+            "test and the whole test file: a patch that passes both is accepted, otherwise the "
+            "next tier goes back through TBP.")
 
-STAGES = [("MSCE", "build context tiers C0–C3"), ("DCRR", "router picks the start tier"),
-          ("TBP", "pack into a token budget"), ("LLM", "write a patch"),
-          ("PVF", "run the tests")]
+STAGES = [("MSCE", "build context tiers (C3 planned)"), ("DCRR", "router picks the start tier"),
+          ("TBP", "pack into a token budget (planned)"), ("LLM", "write a patch"),
+          ("PVF", "failing test + its test file")]
 ARCH_LOOP = 8   # seconds
 
 
@@ -244,7 +339,7 @@ def arch(size: str, t: Theme) -> str:
     css = []
     boxes = []
     c.text(0, 12, "in: buggy program + failing test", 11, t.muted)
-    c.text(W, 12, "out: plausible patch", 11, t.muted, anchor="end")
+    c.text(W, 12, "out: accepted patch", 11, t.muted, anchor="end")
     if size == "wide":
         gap, nh = 26, 64
         nw = (W - gap * (n - 1)) / n
