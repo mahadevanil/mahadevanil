@@ -23,5 +23,3 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
 ### Stats
 
 {{ stats }}
-
-<sub>These images are drawn by <a href="scripts/build.py">scripts/build.py</a> from my GitHub data and redrawn every day.</sub>

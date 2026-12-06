@@ -71,5 +71,3 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
   <source media="(prefers-color-scheme: dark)" srcset="assets/stats-wide-dark.svg">
   <img src="assets/stats-wide-light.svg" alt="Stats: 56 repositories, 32 of them public; 2 stars; 8 followers. Languages by code size: Dart 69%, Python 31%." width="100%">
 </picture>
-
-<sub>These images are drawn by <a href="scripts/build.py">scripts/build.py</a> from my GitHub data and redrawn every day.</sub>
