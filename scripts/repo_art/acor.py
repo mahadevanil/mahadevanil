@@ -33,13 +33,15 @@ SAVINGS = [("Cheapest working tier per bug", 11152), ("C0, then C2", 25762),
 HERO_ALT = ("ACOR: Adaptive Context Optimization for LLM-based multi-language code defect "
             "repair. M.Tech thesis at CUSAT, for Python and Java. Animation: four nested "
             "context tiers, from C0 (the buggy function and its error) to C3 (code from other "
-            "files). The router picks C1 as the starting tier; the patch fails its tests, so "
-            "ACOR adds the next tier, and the C2 patch passes. C0 and C3 are never sent.")
+            "files). Starting from C0, each patch that fails its tests makes ACOR add the next "
+            "tier: C0, C1 and C2 fail, and the C3 patch passes.")
 
 TIERS = [("C0", "buggy function + error"), ("C1", "+ signatures of what it calls"),
          ("C2", "+ their bodies + failing test"), ("C3", "+ code from other files")]
-START, PASS = 1, 2
-LOOP = 7
+START, PASS = 0, 3   # tiers tried: C0, C1 and C2 fail, C3 passes
+STEPS = PASS - START + 1
+SLOT = 100 / STEPS   # % of the loop per attempt
+LOOP = 3 * STEPS     # seconds
 
 
 def hero(size: str, t: Theme) -> str:
@@ -77,14 +79,15 @@ def hero(size: str, t: Theme) -> str:
             c.rect(bx, ry, bw, bar_h, t.tint(t.iris, 0.3), r=3)
             on = k == PASS
             c.rect(bx, ry, bw, bar_h, t.iris, r=3, extra=f' class="h{i}"' + ("" if on else ' opacity="0"'))
-            a = i * 50
-            hold = 99 if on else a + 46
-            css.append(f".h{i}{{animation:h{i} {LOOP}s linear infinite}}@keyframes h{i}{{0%,{a + 1}%{{opacity:0}}"
-                       f"{a + 3}%,{hold}%{{opacity:1}}{hold + 1}%,100%{{opacity:0}}}}")
+            a = i * SLOT
+            hold = 99 if on else a + SLOT * .92
+            css.append(f".h{i}{{animation:h{i} {LOOP}s linear infinite}}@keyframes h{i}{{0%,{a + .5:.1f}%{{opacity:0}}"
+                       f"{a + 1.5:.1f}%,{hold:.1f}%{{opacity:1}}{hold + .8:.1f}%,100%{{opacity:0}}}}")
             ends.append((bx + bw, ry + bar_h / 2))
         else:
             c.add(f'<rect x="{num(bx + .5)}" y="{num(ry + .5)}" width="{num(bw - 1)}" height="{bar_h - 1}" '
                   f'rx="3" fill="none" stroke="{t.rule}" stroke-dasharray="4 3"/>')
+        _code_lines(c, bx, ry, bw, t)
         c.text(bx + bw + 10, ry + 11, desc, 11.5, t.ink if START <= k <= PASS else t.muted)
     c.add(f'<path d="M0 {num(top + len(TIERS) * row - 3)}l7 4.5l-7 4.5z" fill="{t.turmeric}"/>')
     c.text(12, top + len(TIERS) * row + 5, "the router's pick, made before the first LLM call", 10.5, t.muted)
@@ -111,6 +114,39 @@ def hero(size: str, t: Theme) -> str:
     c.add(f'<path class="pass" d="M{num(cx - 8.5)} {num(cy)}l6 6l11 -12" fill="none" stroke="{t.turmeric}" '
           f'stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
     c.text(cx, cy + r + 16, "tests", 11, t.muted, anchor="middle")
+    # the LLM pulses as each prompt arrives, and a patch travels to the tests
+    pulse = "".join(f"{i * SLOT + SLOT * .38:.1f}%{{opacity:0;transform:scale(.9)}}"
+                    f"{i * SLOT + SLOT * .41:.1f}%{{opacity:1}}{i * SLOT + SLOT * .5:.1f}%{{opacity:0;transform:scale(1.25)}}"
+                    for i in range(STEPS))
+    c.add(f'<rect class="lp motion" x="{num(bx - 5)}" y="{num(by - 5)}" width="{bw_ + 10}" height="{bh + 10}" '
+          f'rx="14" fill="none" stroke="{t.iris}" stroke-width="2"/>')
+    css.append(f".lp{{transform-box:fill-box;transform-origin:center;animation:lp {LOOP}s ease-out infinite}}"
+               f"@keyframes lp{{0%{{opacity:0}}{pulse}100%{{opacity:0}}}}")
+    run = (cx - r - 8) - (bx + bw_ + 6) - 10
+    for i in range(STEPS):
+        a = i * SLOT
+        c.add(f'<g class="q{i} motion" opacity="0"><rect x="{num(bx + bw_ + 6)}" y="{num(cy - 5)}" width="10" height="10" '
+              f'rx="2.5" fill="{t.turmeric}"/></g>')
+        css.append(f".q{i}{{animation:q{i} {LOOP}s ease-in-out infinite}}@keyframes q{i}{{0%,{a + SLOT * .42:.1f}%"
+                   f"{{opacity:0;transform:translateX(0)}}{a + SLOT * .44:.1f}%{{opacity:1}}{a + SLOT * .5:.1f}%"
+                   f"{{opacity:1;transform:translateX({num(run)}px)}}{a + SLOT * .52:.1f}%,100%{{opacity:0;"
+                   f"transform:translateX({num(run)}px)}}}}")
+    # cost meter: tokens spent so far, growing with every attempt
+    sizes = [0.32 + 0.68 * k / (len(TIERS) - 1) for k in range(START, PASS + 1)]
+    cum = [sum(sizes[:i + 1]) / sum(sizes) for i in range(STEPS)]
+    if wide:
+        mx, mw, my = bx, W - bx, top + 4
+        c.text(mx, top - 12, "tokens spent so far", 11, t.muted)
+    else:
+        mx, my = 96, cy + r + 34
+        mw = W - mx
+        c.text(0, my + 7.5, "tokens spent", 11, t.muted)
+    c.rect(mx, my, mw, 8, t.empty, r=4)
+    steps_css = "".join(f"{i * SLOT + SLOT * .4:.1f}%{{transform:scaleX({cum[i - 1] if i else 0:.3f})}}"
+                        f"{i * SLOT + SLOT * .46:.1f}%{{transform:scaleX({cum[i]:.3f})}}" for i in range(STEPS))
+    c.rect(mx, my, mw, 8, t.iris, r=4, extra=' class="cost"')
+    css.append(f".cost{{transform-box:fill-box;transform-origin:left center;animation:cost {LOOP}s linear infinite}}"
+               f"@keyframes cost{{0%{{transform:scaleX(0)}}{steps_css}99%{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}")
     # the loop back: failing tests add the next tier
     if wide:
         # under the LLM and back left to the tiers
@@ -129,23 +165,42 @@ def hero(size: str, t: Theme) -> str:
               f'stroke="{t.turmeric}" stroke-width="1.4" stroke-dasharray="4 4"/>'
               f'<path d="M{num(ex)} {num(up)}l-4.5 7h9z" fill="{t.turmeric}"/>')
         c.text(ex - 8, cy - 6, "fail: next tier", 11, t.turmeric, anchor="end")
-        bottom = cy + r + 22
+        bottom = my + 12
 
     for i, (ex, ey) in enumerate(ends):
-        a = i * 50
-        dx, dy = bx - 6 - (ex + 5), cy - ey
-        c.add(f'<circle class="p{i} motion" cx="{num(ex + 5)}" cy="{num(ey)}" r="4" fill="{t.iris}" opacity="0"/>')
-        css.append(f".p{i}{{animation:p{i} {LOOP}s ease-in-out infinite}}@keyframes p{i}{{0%,{a + 3}%"
-                   f"{{opacity:0;transform:translate(0,0)}}{a + 5}%{{opacity:1}}{a + 20}%{{opacity:1;"
-                   f"transform:translate({num(dx)}px,{num(dy)}px)}}{a + 22}%,100%{{opacity:0;"
+        a = i * SLOT
+        dx, dy = bx - 8 - (ex + 13), cy - ey
+        c.add(f'<g class="p{i} motion" opacity="0"><rect x="{num(ex + 2)}" y="{num(ey - 7)}" width="11" height="14" '
+              f'rx="2" fill="{t.page}" stroke="{t.iris}" stroke-width="1.3"/>'
+              f'<path d="M{num(ex + 4.5)} {num(ey - 3)}h6M{num(ex + 4.5)} {num(ey)}h4M{num(ex + 4.5)} {num(ey + 3)}h5" '
+              f'stroke="{t.iris}" stroke-width="1.2"/></g>')
+        css.append(f".p{i}{{animation:p{i} {LOOP}s ease-in-out infinite}}@keyframes p{i}{{0%,{a + SLOT * .04:.1f}%"
+                   f"{{opacity:0;transform:translate(0,0)}}{a + SLOT * .1:.1f}%{{opacity:1}}{a + SLOT * .4:.1f}%{{opacity:1;"
+                   f"transform:translate({num(dx)}px,{num(dy)}px)}}{a + SLOT * .44:.1f}%,100%{{opacity:0;"
                    f"transform:translate({num(dx)}px,{num(dy)}px)}}}}")
-    css.append(f".fail{{animation:fail {LOOP}s linear infinite}}@keyframes fail{{0%,24%{{opacity:0}}"
-               f"26%,46%{{opacity:1}}48%,100%{{opacity:0}}}}"
-               f".pass{{animation:pass {LOOP}s linear infinite}}@keyframes pass{{0%,74%{{opacity:0}}"
-               f"76%,99%{{opacity:1}}100%{{opacity:0}}}}")
+    # the result shows in the second half of each attempt: a cross for every tier but the last
+    fails = "".join(f"{i * SLOT + SLOT * .48:.1f}%{{opacity:0}}{i * SLOT + SLOT * .52:.1f}%,"
+                    f"{i * SLOT + SLOT * .9:.1f}%{{opacity:1}}{i * SLOT + SLOT * .94:.1f}%{{opacity:0}}"
+                    for i in range(STEPS - 1))
+    last = (STEPS - 1) * SLOT
+    css.append(f".fail{{animation:fail {LOOP}s linear infinite}}@keyframes fail{{0%{{opacity:0}}{fails}"
+               f"100%{{opacity:0}}}}"
+               f".pass{{animation:pass {LOOP}s linear infinite}}@keyframes pass{{0%,{last + SLOT * .48:.1f}%"
+               f"{{opacity:0}}{last + SLOT * .52:.1f}%,99%{{opacity:1}}100%{{opacity:0}}}}")
     motion(c, "".join(css))
     c.height = max(bottom, tiers_bottom) + 4
     return c.render(HERO_ALT)
+
+
+def _code_lines(c: Canvas, x, y, w, t: Theme) -> None:
+    """Faint code-line marks inside a tier bar, so each tier reads as code."""
+    marks = []
+    for row, segs in ((4.2, ((0, .22), (.27, .14), (.45, .26))), (8.6, ((.06, .18), (.3, .3), (.66, .2)))):
+        for start, length in segs:
+            sx, sw = x + 5 + start * (w - 10), length * (w - 10)
+            if sx + sw <= x + w - 4:
+                marks.append(f"M{num(sx)} {num(y + row)}h{num(sw)}")
+    c.add(f'<path d="{"".join(marks)}" stroke="{t.page}" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>')
 
 
 # --- at a glance --------------------------------------------------------------
@@ -212,6 +267,8 @@ def arch(size: str, t: Theme) -> str:
                    f"100%{{opacity:0}}}}")
         stroke = t.turmeric if title == "DCRR" else (t.iris if title == "PVF" else None)
         node(c, x, y, w, h, title, sub, t, stroke=stroke)
+        c.add(f'<circle cx="{num(x + 15)}" cy="{num(y + 15)}" r="9" fill="{stroke or t.iris}"/>')
+        c.text(x + 15, y + 18.6, str(i + 1), 10, "#ffffff", "bold", anchor="middle")
     for (x1, y1, w1, h1), (x2, y2, w2, h2) in zip(boxes, boxes[1:]):
         if size == "wide":
             arrow(c, x1 + w1 + 4, y1 + h1 / 2, x2 - 4, y2 + h2 / 2, t)
