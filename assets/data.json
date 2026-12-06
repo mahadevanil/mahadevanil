@@ -1822,13 +1822,13 @@
   ],
   [
    "2026-12-06",
-   0,
-   0
+   5,
+   2
   ]
  ],
- "commits_all_time": 97,
+ "commits_all_time": 101,
  "followers": 8,
- "last_year_total": 190,
+ "last_year_total": 195,
  "login": "mahadevanil",
  "merged_prs": 1,
  "name": "Mahadev K Anil",
@@ -1861,6 +1861,10 @@
    "code_bytes": 2485,
    "language": "Python"
   },
+  "aa70525a05d718e45e46687a206b6e4cf8f95583": {
+   "code_bytes": 2074,
+   "language": "Python"
+  },
   "aac56f6f9b92d2f6eb8820a61edca84c79ee131e": {
    "code_bytes": 2485,
    "language": "Python"
@@ -1876,6 +1880,11 @@
  },
  "projects": {
   "acor": null,
+  "can-intrusion-detection": {
+   "language": "Python",
+   "stars": 0,
+   "url": "https://github.com/mahadevanil/can-intrusion-detection"
+  },
   "code-space-drops": {
    "language": "Python",
    "stars": 0,
@@ -1887,7 +1896,7 @@
    "url": "https://github.com/mahadevanil/urologic-cytology-ai"
   }
  },
- "public_repos": 31,
+ "public_repos": 32,
  "repos": [
   {
    "branch": "main",
@@ -1922,6 +1931,19 @@
    "languages": {},
    "name": "bloc_basic",
    "notebooks": [],
+   "private": false,
+   "stars": 0
+  },
+  {
+   "branch": "main",
+   "languages": {
+    "Jupyter Notebook": 4638,
+    "Python": 17306
+   },
+   "name": "can-intrusion-detection",
+   "notebooks": [
+    "aa70525a05d718e45e46687a206b6e4cf8f95583"
+   ],
    "private": false,
    "stars": 0
   },
@@ -2289,5 +2311,5 @@
    "stars": 0
   }
  ],
- "total_repos": 55
+ "total_repos": 56
 }

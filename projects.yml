@@ -5,6 +5,10 @@
 # Language and stars come from GitHub. A repo that doesn't exist yet (or is
 # private) gets a "coming soon" tag instead.
 
+- repo: can-intrusion-detection
+  name: CAN intrusion detection
+  blurb: Flags injected frames on a car's CAN bus, learned from normal driving and sized for in-vehicle edge hardware.
+
 - repo: acor
   name: acor
   blurb: Cuts LLM bug-repair context with AST slicing; fix rate and cost per fix vs whole-file baseline.
