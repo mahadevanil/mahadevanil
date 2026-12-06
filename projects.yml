@@ -20,8 +20,3 @@
   name: UroLogic
   art: cytology
   blurb: Urine cytology reports on a phone, fully offline. Large medical vision models distilled into a 40 MB on-device model.
-
-- repo: code-space-drops
-  name: code-space-drops
-  art: drops
-  blurb: Small, runnable AI/ML projects from my BUILD posts, one self-contained folder per post.
