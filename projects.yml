@@ -2,21 +2,26 @@
 #   - repo: name-of-repo          (or owner/name for someone else's repo)
 #     name: Shown title           (optional, defaults to the repo name)
 #     blurb: One line on what it does.
+#     art: can-bus | distill | ast-slice | drops   (optional card animation)
 # Language and stars come from GitHub. A repo that doesn't exist yet (or is
 # private) gets a "coming soon" tag instead.
 
 - repo: can-intrusion-detection
   name: CAN intrusion detection
+  art: can-bus
   blurb: Flags injected frames on a car's CAN bus, learned from normal driving and sized for in-vehicle edge hardware.
 
 - repo: acor
   name: acor
+  art: ast-slice
   blurb: Cuts LLM bug-repair context with AST slicing; fix rate and cost per fix vs whole-file baseline.
 
 - repo: urologic-cytology-ai
   name: UroLogic
+  art: distill
   blurb: Urine cytology reports on a phone, fully offline. Large medical vision models distilled into a 40 MB on-device model.
 
 - repo: code-space-drops
   name: code-space-drops
+  art: drops
   blurb: Small, runnable AI/ML projects from my BUILD posts, one self-contained folder per post.

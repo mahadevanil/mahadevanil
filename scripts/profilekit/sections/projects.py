@@ -6,6 +6,7 @@ from ..layout import PROJECT_CARD, fit_text, wrap_text
 from ..svg import Canvas
 from ..theme import Theme
 from . import Context, Image, plural
+from .project_art import ART_H, band
 
 NAME_PX, BLURB_PX, LINE, META_PX, PAD = 16, 13.5, 20, 12, 18
 
@@ -37,16 +38,18 @@ def draw(p: dict, info: dict | None, all_projects: list[dict], size: str, t: The
     W = PROJECT_CARD[size]
     inner = W - 2 * PAD
     lines = max(len(_blurb(q["blurb"], inner)) for q in all_projects)
-    H = PAD + 18 + 12 + lines * LINE + 12 + 16 + PAD
+    top = PAD + ART_H + 14
+    H = top + 18 + 12 + lines * LINE + 12 + 16 + PAD
     c = Canvas(W, H)
     c.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="12" fill="none" '
           f'stroke="{t.rule}"/>')
+    band(c, PAD, PAD, inner, p.get("art"), t)
 
-    c.add(icons.place(icons.repo(t.iris), PAD - 3, PAD - 3, 0.95))
+    c.add(icons.place(icons.repo(t.iris), PAD - 3, top - 3, 0.95))
     name = fit_text(p["name"], inner - 26, lambda s: measure(s, NAME_PX, "bold"))
-    c.text(PAD + 24, PAD + 13, name, NAME_PX, t.ink, "bold")
+    c.text(PAD + 24, top + 13, name, NAME_PX, t.ink, "bold")
 
-    y = PAD + 18 + 12 + BLURB_PX
+    y = top + 18 + 12 + BLURB_PX
     for line in _blurb(p["blurb"], inner):
         c.text(PAD, y, line, BLURB_PX, t.ink)
         y += LINE

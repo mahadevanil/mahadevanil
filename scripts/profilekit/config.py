@@ -6,6 +6,7 @@ from pathlib import Path
 
 import yaml
 
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -21,10 +22,14 @@ def load(root: Path = ROOT) -> Config:
         with open(root / name, encoding="utf-8") as f:
             return yaml.safe_load(f) or []
 
+    from .sections.project_art import ARTS  # here, not at the top: sections imports config
+
     projects = read("projects.yml")
     for p in projects:
         if not p.get("repo") or not p.get("blurb"):
             raise ValueError(f"projects.yml: each project needs repo and blurb: {p}")
+        if p.get("art") and p["art"] not in ARTS:
+            raise ValueError(f"projects.yml: art must be one of {sorted(ARTS)}: {p}")
         p.setdefault("name", p["repo"].rpartition("/")[2])
     return Config(read("profile.yml"), projects, read("stack.yml"))
 
