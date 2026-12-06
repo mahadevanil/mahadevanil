@@ -5,7 +5,7 @@
   <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/header-mid-dark.svg">
   <source media="(max-width: 1011.98px)" srcset="assets/header-mid-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-wide-dark.svg">
-  <img src="assets/header-wide-light.svg" alt="Mahadev K Anil. Applied ML engineer, LLMs for code analysis. Bengaluru, India. Contribution calendar: 187 contributions in the last year, busiest month January 2026 with 62." width="100%">
+  <img src="assets/header-wide-light.svg" alt="Mahadev K Anil. Applied ML engineer, LLMs for code analysis. Bengaluru, India. Contribution calendar: 190 contributions in the last year, busiest month January 2026 with 62." width="100%">
 </picture>
 
 I'm a Student Trainee at Bosch Global Software Technologies in Bengaluru, where I work on using large language models for static analysis of automotive C code. I'm also doing an M.Tech in AI and Data Science at CUSAT (2025 to 2027). My thesis, ACOR, looks at trimming the code context an LLM sees, using the syntax tree, so it can repair defects more cheaply and more often.
@@ -47,7 +47,7 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
   <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/activity-mid-dark.svg">
   <source media="(max-width: 1011.98px)" srcset="assets/activity-mid-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/activity-wide-dark.svg">
-  <img src="assets/activity-wide-light.svg" alt="Contributions per month over the last 12 months: January 2026 62, February 2026 51, March 2026 0, April 2026 0, May 2026 32, June 2026 9, July 2026 0, August 2026 0, September 2026 0, October 2026 16, November 2026 13, December 2026 4. Longest streak 19 days, current streak 1 day. 94 commits in total, 1 merged pull request." width="100%">
+  <img src="assets/activity-wide-light.svg" alt="Contributions per month over the last 12 months: January 2026 62, February 2026 51, March 2026 0, April 2026 0, May 2026 32, June 2026 9, July 2026 0, August 2026 0, September 2026 0, October 2026 16, November 2026 13, December 2026 7. Longest streak 19 days, current streak 1 day. 97 commits in total, 1 merged pull request." width="100%">
 </picture>
 
 ### Stack
@@ -69,7 +69,7 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
   <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/stats-mid-dark.svg">
   <source media="(max-width: 1011.98px)" srcset="assets/stats-mid-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/stats-wide-dark.svg">
-  <img src="assets/stats-wide-light.svg" alt="Stats: 55 repositories, 31 of them public; 2 stars; 8 followers. Languages by code size: Dart 73%, Python 27%." width="100%">
+  <img src="assets/stats-wide-light.svg" alt="Stats: 55 repositories, 31 of them public; 2 stars; 8 followers. Languages by code size: Dart 71%, Python 29%." width="100%">
 </picture>
 
 <sub>These images are drawn by <a href="scripts/build.py">scripts/build.py</a> from my GitHub data and redrawn every day.</sub>
