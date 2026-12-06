@@ -13,10 +13,6 @@
   name: UroLogic
   blurb: Urine cytology reports on a phone, fully offline. Large medical vision models distilled into a 40 MB on-device model.
 
-- repo: codequery-agent
-  name: CodeQuery Agent
-  blurb: Turns plain-English questions into SQL with LangGraph, and rewrites its own query when the database returns an error.
-
 - repo: code-space-drops
   name: code-space-drops
   blurb: Small, runnable AI/ML projects from my BUILD posts, one self-contained folder per post.
