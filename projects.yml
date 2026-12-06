@@ -2,7 +2,7 @@
 #   - repo: name-of-repo          (or owner/name for someone else's repo)
 #     name: Shown title           (optional, defaults to the repo name)
 #     blurb: One line on what it does.
-#     art: can-bus | distill | cascade | drops   (optional card animation)
+#     art: can-bus | cytology | cascade | drops   (optional card animation)
 # Language and stars come from GitHub. A repo that doesn't exist yet (or is
 # private) gets a "coming soon" tag instead.
 
@@ -18,7 +18,7 @@
 
 - repo: urologic-cytology-ai
   name: UroLogic
-  art: distill
+  art: cytology
   blurb: Urine cytology reports on a phone, fully offline. Large medical vision models distilled into a 40 MB on-device model.
 
 - repo: code-space-drops

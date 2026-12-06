@@ -69,46 +69,85 @@ def can_bus(c: Canvas, x, y, w, h, t: Theme) -> str:
             f"{fd + 16:.1f}%,100%{{opacity:0;transform:scale(1.3)}}}}")
 
 
-def distill(c: Canvas, x, y, w, h, t: Theme) -> str:
-    """A large teacher grid pours knowledge into a small student."""
-    cell, gap = 9, 3
-    cols, rows = 7, 5
-    tw = cols * cell + (cols - 1) * gap
-    th = rows * cell + (rows - 1) * gap
-    tx, ty = x + 14, y + (h - th) / 2 - 6
-    for r in range(rows):
-        for q in range(cols):
-            delay = (q + r) * 0.08
-            c.add(f'<rect class="tw" style="animation-delay:{delay:.2f}s" x="{num(tx + q * (cell + gap))}" '
-                  f'y="{num(ty + r * (cell + gap))}" width="{cell}" height="{cell}" rx="2" '
-                  f'fill="{t.tint(t.iris, 0.55)}"/>')
-    c.text(tx + tw / 2, ty + th + 16, "teacher", 10, t.muted, anchor="middle")
+FIELDS = ["Cellularity", "Background", "Nuclear contour", "Hyperchromasia", "Diagnosis"]
+CELLS = [(.26, .32, .15), (.62, .24, .11), (.78, .62, .13), (.38, .72, .12), (.6, .82, .07)]
 
-    sc = 2 * cell + gap
-    sx, sy = x + w - 14 - sc - 30, y + (h - sc) / 2 - 6
-    for r in range(2):
-        for q in range(2):
-            c.add(f'<rect x="{num(sx + 15 + q * (cell + gap))}" y="{num(sy + r * (cell + gap))}" '
-                  f'width="{cell}" height="{cell}" rx="2" fill="{t.turmeric}"/>')
-    c.add(f'<rect class="pulse motion" x="{num(sx + 9)}" y="{num(sy - 6)}" width="{num(sc + 12)}" '
-          f'height="{num(sc + 12)}" rx="7" fill="none" stroke="{t.turmeric}" stroke-width="1.5"/>')
-    c.text(sx + 15 + sc / 2, ty + th + 16, "student", 10, t.muted, anchor="middle")
 
-    ax0, ax1 = tx + tw + 14, sx + 4
-    ay = sy + sc / 2
-    c.add(f'<path d="M{num(ax0)} {num(ay)}H{num(ax1 - 6)}" stroke="{t.rule}" stroke-width="1.3" '
-          f'stroke-dasharray="3 3"/><path d="M{num(ax1)} {num(ay)}l-7 -4.5v9z" fill="{t.rule}"/>')
-    run = ax1 - 8 - ax0
-    for k in range(3):
-        c.add(f'<circle class="dot motion" style="animation-delay:{k * 0.6:.1f}s" cx="{num(ax0)}" '
-              f'cy="{num(ay)}" r="3" fill="{t.iris}"/>')
-    return (f".tw{{animation:tw 2.4s ease-in-out infinite}}@keyframes tw{{50%{{opacity:.45}}}}"
-            f".dot{{animation:dot 1.8s ease-in infinite;opacity:0}}"
-            f"@keyframes dot{{0%{{transform:translateX(0);opacity:0}}15%{{opacity:1}}"
-            f"85%{{opacity:1}}100%{{transform:translateX({num(run)}px);opacity:0}}}}"
-            f".pulse{{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}}"
-            f"@keyframes pulse{{0%,70%{{opacity:0;transform:scale(.85)}}80%{{opacity:1}}"
-            f"100%{{opacity:0;transform:scale(1.25)}}}}")
+def _flow(c: Canvas, x0, x1, y, t: Theme) -> None:
+    c.add(f'<path class="flow" d="M{num(x0)} {num(y)}H{num(x1 - 6)}" stroke="{t.muted}" stroke-width="1.3" '
+          f'stroke-dasharray="3 3"/><path d="M{num(x1)} {num(y)}l-7 -4.5v9z" fill="{t.muted}"/>')
+
+
+def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
+    """UroLogic: a urine cytology image is scanned, the model runs on the
+    phone with no internet, and a Paris System report fills in."""
+    loop = 6
+    s = h - 13                    # the slide is square
+    pw, gap = 30, 24
+    rw = min(w - s - pw - 2 * gap, 190)
+    x += (w - (s + pw + 2 * gap + rw)) / 2   # centre the strip
+    mid = y + s / 2
+
+    # slide with cells: pale membrane, darker nucleus
+    c.add(f'<rect x="{num(x + .5)}" y="{num(y + .5)}" width="{num(s - 1)}" height="{num(s - 1)}" rx="6" '
+          f'fill="none" stroke="{t.rule}"/>')
+    for fx, fy, fr in CELLS:
+        cx, cy, r = x + fx * s, y + fy * s, fr * s
+        c.add(f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" fill="{t.tint(t.iris, 0.18)}" '
+              f'stroke="{t.tint(t.iris, 0.6)}"/><circle cx="{num(cx + r * .15)}" cy="{num(cy - r * .1)}" '
+              f'r="{num(r * .42)}" fill="{t.tint(t.turmeric, 0.85)}"/>')
+    c.add(f'<g class="scan motion"><rect x="{num(x + 3)}" y="{num(y + 3)}" width="7" height="{num(s - 6)}" '
+          f'fill="{t.turmeric}" opacity=".16"/><rect x="{num(x + 9)}" y="{num(y + 3)}" width="1.6" '
+          f'height="{num(s - 6)}" fill="{t.turmeric}"/></g>')
+    c.text(x + s / 2, y + h - 1, "cytology", 9.5, t.muted, anchor="middle")
+
+    # phone running the model offline
+    px = x + s + gap
+    _flow(c, x + s + 4, px - 3, mid, t)
+    c.add(f'<rect x="{num(px + .5)}" y="{num(y + .5)}" width="{pw - 1}" height="{num(s - 1)}" rx="6" '
+          f'fill="none" stroke="{t.iris}" stroke-width="1.4"/>'
+          f'<rect x="{num(px + pw / 2 - 4)}" y="{num(y + 4)}" width="8" height="2" rx="1" fill="{t.iris}"/>')
+    chip = 14
+    c.add(f'<rect x="{num(px + (pw - chip) / 2)}" y="{num(mid - chip / 2)}" width="{chip}" height="{chip}" '
+          f'rx="3" fill="{t.iris}"/>'
+          f'<rect class="pulse motion" x="{num(px + (pw - chip) / 2 - 4)}" y="{num(mid - chip / 2 - 4)}" '
+          f'width="{chip + 8}" height="{chip + 8}" rx="5" fill="none" stroke="{t.turmeric}" stroke-width="1.5"/>')
+    c.text(px + pw / 2, y + h - 1, "on phone", 9.5, t.muted, anchor="middle")
+
+    # Paris System report: five fields fill in, diagnosis last
+    rx = px + pw + gap
+    _flow(c, px + pw + 4, rx - 3, mid, t)
+    c.add(f'<rect x="{num(rx + .5)}" y="{num(y + .5)}" width="{num(rw - 1)}" height="{num(s - 1)}" rx="6" '
+          f'fill="none" stroke="{t.rule}"/>')
+    step = (s - 8) / len(FIELDS)
+    label_w = 64 if rw > 150 else 0
+    css = []
+    for i, field in enumerate(FIELDS):
+        fy = y + 4 + i * step + step / 2
+        last = i == len(FIELDS) - 1
+        if label_w:
+            c.text(rx + 7, fy + 2.8, field if len(field) < 13 else field[:11] + ".", 7.5,
+                   t.ink if last else t.muted)
+        bx = rx + 7 + label_w
+        bw = rw - 14 - label_w
+        c.rect(bx, fy - 2, bw, 4, t.empty, r=2)
+        c.rect(bx, fy - 2, bw * (0.55 + 0.09 * ((i * 3) % 5)), 4, t.turmeric if last else t.iris, r=2,
+               extra=f' class="f{i}"')
+        a = 52 + i * 6
+        css.append(f".f{i}{{transform-box:fill-box;transform-origin:left center;"
+                   f"animation:f{i} {loop}s ease-out infinite}}"
+                   f"@keyframes f{i}{{0%,{a}%{{transform:scaleX(0)}}{a + 7}%,95%{{transform:scaleX(1)}}"
+                   f"100%{{transform:scaleX(0)}}}}")
+    c.text(rx + rw / 2, y + h - 1, "Paris System report", 9.5, t.muted, anchor="middle")
+
+    css.append(f".scan{{animation:scan {loop}s linear infinite}}"
+               f"@keyframes scan{{0%{{transform:translateX(0);opacity:1}}30%{{transform:translateX({num(s - 14)}px);"
+               f"opacity:1}}33%,100%{{transform:translateX({num(s - 14)}px);opacity:0}}}}"
+               f".pulse{{transform-box:fill-box;transform-origin:center;animation:pulse {loop}s ease-out infinite}}"
+               f"@keyframes pulse{{0%,32%{{opacity:0;transform:scale(.8)}}38%{{opacity:1}}"
+               f"52%,100%{{opacity:0;transform:scale(1.35)}}}}"
+               "@keyframes flow{to{stroke-dashoffset:-12}}.flow{animation:flow 1s linear infinite}")
+    return "".join(css)
 
 
 TIERS = [("C0", 0.22), ("C1", 0.30), ("C2", 0.48), ("C3", 1.0)]
@@ -209,7 +248,7 @@ def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
     return "".join(css)
 
 
-ARTS: dict[str, Art] = {"can-bus": can_bus, "distill": distill, "cascade": cascade, "drops": drops}
+ARTS: dict[str, Art] = {"can-bus": can_bus, "cytology": cytology, "cascade": cascade, "drops": drops}
 
 
 def band(c: Canvas, x, y, w, kind: str | None, t: Theme) -> float:
