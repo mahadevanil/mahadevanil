@@ -1837,13 +1837,18 @@
   ],
   [
    "2026-12-09",
-   1,
+   6,
+   2
+  ],
+  [
+   "2026-12-10",
+   3,
    1
   ]
  ],
  "commits_all_time": 110,
  "followers": 8,
- "last_year_total": 212,
+ "last_year_total": 220,
  "login": "mahadevanil",
  "merged_prs": 1,
  "name": "Mahadev K Anil",
