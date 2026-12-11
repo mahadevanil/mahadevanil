@@ -1,28 +1,90 @@
-"""Pure layout helpers: image widths, breakpoints, text wrapping, chip flow.
+"""Pure layout helpers: the README column, image sizes, text wrapping, chip flow.
 
-Widths are picked for the README column GitHub gives a profile page:
-about 650-850px on desktop, 430-690px on tablets, 300-480px on phones.
-Breakpoints follow GitHub's own (Primer) breakpoints, 544px and 1012px.
+GitHub's README column on a profile page does not grow steadily with the
+window. It narrows twice, when the profile sidebar appears beside it (at
+768px) and when the sidebar widens (at 1012px), and on desktops the page
+scrollbar takes about 17px of the window. `column` models that, and every
+image picks its file from the column it will actually get, so a picture
+is always shown close to the size it was drawn at.
 """
 
+import math
 from typing import Callable
 
 SIZES = ("wide", "mid", "narrow")
 WIDTHS = {"wide": 840, "mid": 500, "narrow": 340}
 
-# First matching <source> wins, so the narrowest query comes first.
-MEDIA = {
-    "narrow": "(max-width: 543.98px)",
-    "mid": "(max-width: 1011.98px)",
-    "wide": None,
-}
-
 # Weeks of the contribution calendar shown at each size.
-CALENDAR_WEEKS = {"wide": 53, "mid": 30, "narrow": 17}
+CALENDAR_WEEKS = {"wide": 53, "mid": 30, "narrow": 20}
 
-# Width of the small clickable cards (links) and project cards per size.
-LINK_CARD = {"wide": 272, "mid": 212, "narrow": 300}
-PROJECT_CARD = {"wide": 416, "mid": 500, "narrow": 340}
+# Link tiles, three to a row at every width. Each tile but the last in a row
+# carries a gap on its right of a twelfth of a tile, so one pair of README
+# widths fits all three designs: 13/38 of the column for a tile with its gap,
+# 12/38 for the last in a row. Placed side by side with no space between.
+LINK_TILE = {"wide": 264, "mid": 168, "narrow": 108}
+LINK_GAP = 1 / 12
+LINK_WIDTHS = ("34.2%", "34.2%", "31.5%")   # rounded down, so a row never overflows
+
+# Project cards sit two to a row wherever the column has room for a pair of
+# at least the smallest width, else one to a row. A card's width includes
+# its half of the gutter between the two.
+PAIR_WIDTHS = (420, 414, 396, 372, 348, 324, 300)   # 414: a 1280px window
+SOLO = {"solo": 460, "solo-narrow": 340}       # one to a row
+CARD_SIZES = tuple(f"pair-{w}" for w in PAIR_WIDTHS) + tuple(SOLO)
+
+SCROLLBAR = 17   # a desktop browser's page scrollbar
+
+
+def column(viewport: int) -> float:
+    """Width of the README text column on a GitHub profile page."""
+    if viewport < 768:                 # phones: no sidebar, overlay scrollbars
+        return viewport - 72
+    layout = viewport - SCROLLBAR
+    if viewport < 1012:                # sidebar beside the README
+        return layout - 380
+    return min(layout, 1280) - 434     # wider sidebar; the page stops growing at 1280
+
+
+def full_size(col: float) -> str:
+    """The full-width size drawn nearest the column, by ratio."""
+    return min(SIZES, key=lambda s: abs(math.log(col / WIDTHS[s])))
+
+
+def card_size(col: float) -> str:
+    """The card size for a column: the widest pair that fits, else one card a row."""
+    for w in PAIR_WIDTHS:
+        if 2 * w <= col:
+            return f"pair-{w}"
+    return "solo" if col >= 400 else "solo-narrow"
+
+
+def card_width(size: str) -> int:
+    return SOLO[size] if size in SOLO else int(size.removeprefix("pair-"))
+
+
+def solo_shown(size: str) -> float:
+    """Widest column a one-a-row card is shown in, so it fills the column."""
+    cols = [column(v) for v in range(320, 1600) if card_size(column(v)) == size]
+    return math.floor(max(cols)) if cols else card_width(size)
+
+
+def ranges(pick: Callable[[float], str], lo: int = 320, hi: int = 1600) -> list[tuple[int | None, str]]:
+    """Viewport ranges over which `pick(column)` gives one answer.
+
+    [(widest viewport in the range, answer), ...] in order; the last range
+    is open-ended (None). A <picture> lists them as (max-width) sources, so
+    the first one that matches is the range the window is in.
+    """
+    out: list[tuple[int | None, str]] = []
+    prev = pick(column(lo))
+    for v in range(lo + 1, hi + 1):
+        now = pick(column(v))
+        if now != prev:
+            out.append((v - 1, prev))
+            prev = now
+    out.append((None, prev))
+    return out
+
 
 Measure = Callable[[str], float]
 

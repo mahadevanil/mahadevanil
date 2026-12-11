@@ -151,17 +151,19 @@ def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
 
 
 TIERS = [("C0", 0.22), ("C1", 0.30), ("C2", 0.48), ("C3", 1.0)]
-START, PASS = 1, 2   # the router starts at C1; C1 fails, C2 passes
+START, PASS = 0, 3   # the cascade starts at C0; C0, C1 and C2 fail, C3 passes
+PLANNED = {3}        # C3 (code from other files) is planned: drawn dashed
 
 
 def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
-    """ACOR: a router picks the starting context tier before the first LLM
-    call; the tests decide, and a failing patch moves up one tier. Here the
-    router picks C1, C1 fails and C2 passes; C0 and C3 are never sent.
-    A still frame shows the C2 pass."""
-    loop = 6
+    """ACOR: start with the smallest context, run the tests, and add the next
+    tier only when the patch fails. Here C0, C1 and C2 fail and C3 passes;
+    each tier stays lit once sent, since the next one contains it. C3 is
+    planned, so it is dashed. A still frame shows all four sent and a pass."""
+    loop = 8
     tried = list(range(START, PASS + 1))
     steps = len(tried)
+    S = 100 / steps
     lw = w * 0.5
     label_w, row, bar_h = 34, 15, 8
     top = y + (h - len(TIERS) * row) / 2 + 2
@@ -170,58 +172,63 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
     ends = []
     for k, (name, frac) in enumerate(TIERS):
         ry = top + k * row
-        chosen = k == START
-        if chosen:   # the router's pick
-            c.add(f'<path d="M{num(x)} {num(ry)}l6 4l-6 4z" fill="{t.turmeric}"/>')
-        c.text(x + 10, ry + bar_h - 0.5, name, 9, t.turmeric if chosen else t.muted, "mono")
+        if k == START:   # where the cascade begins
+            c.add(f'<path d="M{num(x)} {num(ry)}l6 4l-6 4z" fill="{t.amber}"/>')
+        c.text(x + 10, ry + bar_h - 0.5, name, 9, t.amber if k == START else t.muted, "mono")
         bw = room * frac
-        if k not in tried:
-            c.add(f'<rect x="{num(x + label_w + .5)}" y="{num(ry + .5)}" width="{num(bw - 1)}" '
+        bx = x + label_w
+        planned = k in PLANNED
+        if planned or k not in tried:
+            c.add(f'<rect x="{num(bx + .5)}" y="{num(ry + .5)}" width="{num(bw - 1)}" '
                   f'height="{bar_h - 1}" rx="2" fill="none" stroke="{t.rule}" stroke-dasharray="3 2"/>')
+        else:
+            c.rect(bx, ry, bw, bar_h, t.tint(t.iris, 0.3), r=2)
+        if k not in tried:
             continue
         i = k - START
-        c.rect(x + label_w, ry, bw, bar_h, t.tint(t.iris, 0.3), r=2)
-        on = k == PASS  # the still frame highlights the tier that passed
-        c.rect(x + label_w, ry, bw, bar_h, t.iris, r=2,
-               extra=f' class="h{i}"' + ("" if on else ' opacity="0"'))
-        ends.append((x + label_w + bw, ry + bar_h / 2))
-        a = i * 100 / steps
-        hold = 99 if k == PASS else a + 46
+        if planned:
+            c.add(f'<rect class="h{i}" x="{num(bx + .5)}" y="{num(ry + .5)}" width="{num(bw - 1)}" '
+                  f'height="{bar_h - 1}" rx="2" fill="{t.tint(t.iris, 0.25)}" stroke="{t.iris}" '
+                  f'stroke-width="1.2" stroke-dasharray="3 2"/>')
+        else:
+            c.rect(bx, ry, bw, bar_h, t.iris, r=2, extra=f' class="h{i}"')
+        ends.append((bx + bw, ry + bar_h / 2))
+        a = i * S
         css.append(f".h{i}{{animation:h{i} {loop}s linear infinite}}"
-                   f"@keyframes h{i}{{0%,{a + 1:.1f}%{{opacity:0}}{a + 3:.1f}%,{hold:.1f}%{{opacity:1}}"
-                   f"{hold + 1:.1f}%,100%{{opacity:0}}}}")
+                   f"@keyframes h{i}{{0%,{a + .02 * S:.1f}%{{opacity:0}}{a + .06 * S:.1f}%,99%{{opacity:1}}"
+                   f"100%{{opacity:0}}}}")
 
     bx, bw_, bh = x + lw + 30, 44, 24
     by = y + (h - bh) / 2
     _box(c, bx, by, bw_, bh, "LLM", t.iris, t)
     cy = by + bh / 2
     for k, (ex, ey) in enumerate(ends):
-        a = k * 100 / steps
+        a = k * S
         dx, dy = bx - 5 - (ex + 4), cy - ey
         c.add(f'<circle class="p{k} motion" cx="{num(ex + 4)}" cy="{num(ey)}" r="3" fill="{t.iris}" opacity="0"/>')
         css.append(f".p{k}{{animation:p{k} {loop}s ease-in-out infinite}}"
-                   f"@keyframes p{k}{{0%,{a + 3:.1f}%{{opacity:0;transform:translate(0,0)}}"
-                   f"{a + 5:.1f}%{{opacity:1}}{a + 22:.1f}%{{opacity:1;transform:translate({num(dx)}px,{num(dy)}px)}}"
-                   f"{a + 24:.1f}%,100%{{opacity:0;transform:translate({num(dx)}px,{num(dy)}px)}}}}")
+                   f"@keyframes p{k}{{0%,{a + .06 * S:.1f}%{{opacity:0;transform:translate(0,0)}}"
+                   f"{a + .1 * S:.1f}%{{opacity:1}}{a + .42 * S:.1f}%{{opacity:1;transform:translate({num(dx)}px,{num(dy)}px)}}"
+                   f"{a + .46 * S:.1f}%,100%{{opacity:0;transform:translate({num(dx)}px,{num(dy)}px)}}}}")
 
     rx = bx + bw_ + 30
     c.add(f'<path d="M{num(bx + bw_ + 5)} {num(cy)}H{num(rx - 13 - 6)}" stroke="{t.muted}" stroke-width="1.3" '
           f'stroke-dasharray="3 3"/><path d="M{num(rx - 13)} {num(cy)}l-7 -4.5v9z" fill="{t.muted}"/>')
     r = 11
-    c.add(f'<circle cx="{num(rx + r - 13 + 13)}" cy="{num(cy)}" r="{r}" fill="none" stroke="{t.rule}" stroke-width="1.4"/>')
+    c.add(f'<circle cx="{num(rx + r)}" cy="{num(cy)}" r="{r}" fill="none" stroke="{t.rule}" stroke-width="1.4"/>')
     ox = rx + r
-    c.add(f'<path class="fail" opacity="0" d="M{num(ox - 4.5)} {num(cy - 4.5)}l9 9m0 -9l-9 9" stroke="{t.muted}" '
+    c.add(f'<path class="fail" opacity="0" d="M{num(ox - 4.5)} {num(cy - 4.5)}l9 9m0 -9l-9 9" stroke="{t.amber}" '
           f'stroke-width="2" stroke-linecap="round"/>')
-    c.add(f'<path class="pass" d="M{num(ox - 5.5)} {num(cy)}l4 4l7.5 -8" fill="none" stroke="{t.turmeric}" '
+    c.add(f'<path class="pass" d="M{num(ox - 5.5)} {num(cy)}l4 4l7.5 -8" fill="none" stroke="{t.iris}" '
           f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>')
     c.text(ox, y + h - 2, "tests", 10, t.muted, anchor="middle")
-    fail = "".join(f"{k * 100 / steps + 25:.1f}%{{opacity:0}}{k * 100 / steps + 27:.1f}%,"
-                   f"{k * 100 / steps + 45:.1f}%{{opacity:1}}{k * 100 / steps + 47:.1f}%{{opacity:0}}"
+    fail = "".join(f"{k * S + .5 * S:.1f}%{{opacity:0}}{k * S + .54 * S:.1f}%,"
+                   f"{k * S + .9 * S:.1f}%{{opacity:1}}{k * S + .94 * S:.1f}%{{opacity:0}}"
                    for k in range(steps - 1))
-    a = (steps - 1) * 100 / steps
+    a = (steps - 1) * S
     css.append(f".fail{{animation:fail {loop}s linear infinite}}@keyframes fail{{0%{{opacity:0}}{fail}100%{{opacity:0}}}}"
                f".pass{{animation:pass {loop}s linear infinite}}"
-               f"@keyframes pass{{0%,{a + 25:.1f}%{{opacity:0}}{a + 27:.1f}%,99%{{opacity:1}}100%{{opacity:0}}}}")
+               f"@keyframes pass{{0%,{a + .5 * S:.1f}%{{opacity:0}}{a + .54 * S:.1f}%,99%{{opacity:1}}100%{{opacity:0}}}}")
     return "".join(css)
 
 
@@ -251,10 +258,16 @@ def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
 ARTS: dict[str, Art] = {"can-bus": can_bus, "cytology": cytology, "cascade": cascade, "drops": drops}
 
 
-def band(c: Canvas, x, y, w, kind: str | None, t: Theme, h: float = ART_H) -> float:
-    """Draw the illustration band and return its height."""
-    c.add(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" rx="10" '
-          f'fill="{t.tint(t.iris, 0.06)}"/>')
-    css = ARTS[kind or "drops"](c, x + 12, y + 10, w - 24, h - 20, t)
+def band(c: Canvas, x, y, w, kind: str | None, t: Theme, h: float = ART_H,
+         scale: float = 1.0) -> float:
+    """Draw the illustration panel and return its height. The drawing is laid
+    out in a box `scale` times smaller and scaled up, so a featured card gets
+    the same picture, larger, rather than the same marks spread thinner."""
+    fill = t.tint(t.iris, 0.10 if t.name == "dark" else 0.06)
+    c.add(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" rx="12" fill="{fill}"/>')
+    px, py = 14 * scale, 12 * scale
+    c.add(f'<g transform="translate({num(x + px)} {num(y + py)}) scale({num(scale)})">')
+    css = ARTS[kind or "drops"](c, 0, 0, (w - 2 * px) / scale, (h - 2 * py) / scale, t)
+    c.add("</g>")
     c.style(css + REDUCED)
     return h

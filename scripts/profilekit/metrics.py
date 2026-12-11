@@ -37,6 +37,34 @@ def streaks(days: list[Day]) -> tuple[int, int]:
     return longest, current
 
 
+def streak_spans(days: list[Day]) -> dict:
+    """Longest and current streaks with their dates, and the active days.
+
+    {"longest": (n, first, last), "current": (n, first), "active": days with
+    any contribution}. Dates are ISO strings, None when the streak is 0. On a
+    tie the more recent longest streak wins. As in `streaks`, a quiet today
+    does not end the current streak.
+    """
+    best, run, start = (0, None, None), 0, None
+    for d, count in days:
+        if count > 0:
+            run, start = run + 1, (start if run else d)
+            if run >= best[0]:
+                best = (run, start, d)
+        else:
+            run = 0
+    counts = list(days)
+    if counts and counts[-1][1] == 0:
+        counts = counts[:-1]
+    current, first = 0, None
+    for d, count in reversed(counts):
+        if count == 0:
+            break
+        current, first = current + 1, d
+    return {"longest": best, "current": (current, first),
+            "active": sum(1 for _, c in days if c > 0)}
+
+
 def monthly_totals(days: list[Day], months: int = 12) -> list[tuple[str, int]]:
     """Totals for the last `months` calendar months, ending with the month of
     the last day. Returns [("2026-01", 42), ...] oldest first."""

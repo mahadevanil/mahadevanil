@@ -104,6 +104,7 @@ USER_QUERY = """
 query($login: String!, $mergedQuery: String!) {
   user(login: $login) {
     name
+    createdAt
     followers { totalCount }
     publicRepos: repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
     contributionsCollection {
@@ -209,6 +210,7 @@ def fetch(client: Client, login: str, projects: list[dict], include_private: boo
     return {
         "login": login,
         "name": user["name"],
+        "created_at": user.get("createdAt"),
         "followers": user["followers"]["totalCount"],
         "public_repos": user["publicRepos"]["totalCount"],
         "total_repos": total_repos,

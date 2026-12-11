@@ -1,22 +1,34 @@
-# "Things I've built" cards, in order. Add a project with three lines:
+# "Things I've built", in order. Add a project with a few lines:
 #   - repo: name-of-repo          (or owner/name for someone else's repo)
 #     name: Shown title           (optional, defaults to the repo name)
 #     blurb: One line on what it does.
+#     kicker: What kind of work   (optional, a few words over the name)
+#     status: In progress         (optional, an amber tag on the card)
 #     art: can-bus | cytology | cascade | drops   (optional card animation)
-# Language and stars come from GitHub. A repo that doesn't exist yet (or is
-# private) gets a "coming soon" tag instead.
+#     featured: true              (optional: the first one marked spans the
+#                                  column, drawing beside its words)
+#     language: Python            (optional: only used while the repo is private)
+# Language and stars come from GitHub; stars show once there are any. A repo
+# that is private (or doesn't exist yet) shows as private, with no link.
 
 - repo: can-intrusion-detection
   name: CAN intrusion detection
   art: can-bus
+  featured: true
+  kicker: Automotive security · edge ML
+  status: In progress
   blurb: Flags injected frames on a car's CAN bus, learned from normal driving and sized for in-vehicle edge hardware.
 
 - repo: acor
   name: ACOR
   art: cascade
+  kicker: LLMs for code · M.Tech thesis
+  status: In progress
+  language: Python
   blurb: "Adaptive context for LLM bug repair: a router picks how much code the model sees, and failing tests add more."
 
 - repo: urologic-cytology-ai
   name: UroLogic
   art: cytology
+  kicker: Medical AI · on-device
   blurb: Urine cytology reports on a phone, fully offline. Large medical vision models distilled into a 40 MB on-device model.

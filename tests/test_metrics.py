@@ -139,3 +139,20 @@ def test_notebook_code_reads_nbformat_3():
 
 def test_notebook_code_survives_bad_json():
     assert metrics.notebook_code(b"not json") == ("Python", 0)
+
+
+def test_streak_spans_give_dates():
+    days = [("2026-01-01", 1), ("2026-01-02", 2), ("2026-01-03", 0),
+            ("2026-01-04", 1), ("2026-01-05", 1), ("2026-01-06", 0)]
+    runs = metrics.streak_spans(days)
+    # a tie goes to the later streak; a quiet last day keeps the current one alive
+    assert runs["longest"] == (2, "2026-01-04", "2026-01-05")
+    assert runs["current"] == (2, "2026-01-04")
+    assert runs["active"] == 4
+
+
+def test_streak_spans_with_no_activity():
+    runs = metrics.streak_spans([("2026-01-01", 0), ("2026-01-02", 0)])
+    assert runs["longest"] == (0, None, None)
+    assert runs["current"] == (0, None)
+    assert runs["active"] == 0

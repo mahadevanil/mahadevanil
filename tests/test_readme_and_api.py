@@ -19,12 +19,24 @@ def test_picture_sources_are_ordered_narrow_mid_wide():
     assert '<img src="assets/stats-wide-light.svg" alt="Stats" width="100%">' in html
 
 
+def test_picked_sources_follow_the_column():
+    from profilekit.layout import full_size, ranges
+    html = readme.picture(img(pick=full_size))
+    for widest, size in ranges(full_size)[:-1]:
+        assert f'<source media="(max-width: {widest}.98px)" srcset="assets/stats-{size}-light.svg">' in html
+
+
+def test_cards_in_a_row_have_no_space_between_them():
+    html = readme.section([img(name="a", width=None), img(name="b", width=None)])
+    assert html.startswith("<p><picture>") and "</picture><picture>" in html
+
+
 def test_alt_text_is_escaped():
     assert 'alt="A &quot;b&quot; &amp; c"' in readme.picture(img(alt='A "b" & c'))
 
 
 def test_linked_picture_has_no_inner_whitespace():
-    html = readme.picture(img(href="https://example.com", full_width=False))
+    html = readme.picture(img(href="https://example.com", width=None))
     assert html.startswith('<a href="https://example.com"><picture>')
     assert "\n" not in html and "> <" not in html
 

@@ -18,7 +18,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from profilekit import config, github, readme  # noqa: E402
-from profilekit.layout import SIZES  # noqa: E402
 from profilekit.sections import Context, activity, header, links, projects, stack, stats, titles  # noqa: E402
 from profilekit.theme import THEMES  # noqa: E402
 
@@ -77,7 +76,7 @@ def main() -> None:
     files: dict[str, str] = {}
     for images in sections.values():
         for img in images:
-            for size in SIZES:
+            for size in img.sizes:
                 for name, theme in THEMES.items():
                     files[f"{img.name}-{size}-{name}.svg"] = img.draw(size, theme)
     template = (ROOT / "README.template.md").read_text(encoding="utf-8")

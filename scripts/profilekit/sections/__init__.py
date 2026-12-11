@@ -7,6 +7,7 @@ from typing import Callable
 
 from .. import metrics
 from ..config import Config
+from ..layout import SIZES
 from ..theme import Theme
 
 
@@ -16,7 +17,11 @@ class Image:
     alt: str                               # what the image says, for screen readers
     draw: Callable[[str, Theme], str]      # (size, theme) -> SVG text
     href: str | None = None                # makes the image a link
-    full_width: bool = True                # width="100%" in the README
+    width: str | None = "100%"             # <img width> in the README; None: the SVG's own
+    sizes: tuple[str, ...] = SIZES         # sizes drawn, one file each per theme
+    pick: Callable[[float], str] | None = None
+    # pick: README column width -> size to show. None means GitHub's own
+    # breakpoints (544px, 1012px), right for repository pages.
 
 
 @dataclass
@@ -51,6 +56,10 @@ class Context:
     @cached_property
     def months(self) -> list[tuple[str, int]]:
         return metrics.monthly_totals(self.days)
+
+    @cached_property
+    def runs(self) -> dict:
+        return metrics.streak_spans(self.days)
 
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
