@@ -4,7 +4,7 @@ from xml.etree import ElementTree
 import pytest
 
 from profilekit import config
-from profilekit.layout import CARD_SIZES, SIZES
+from profilekit.layout import SIZES
 from profilekit.sections import projects
 from profilekit.sections.project_art import ARTS
 from profilekit.theme import THEMES
@@ -17,7 +17,7 @@ def test_every_art_renders_valid_svg_in_every_size_and_theme(art):
     p = {"repo": "y", "name": "Y", "blurb": "Does a thing.", "art": art, "kicker": "A kind"}
     hero = dict(p, featured=True, status="In progress")
     for theme in THEMES.values():
-        drawn = [projects.card(p, INFO, [p], size, theme) for size in CARD_SIZES]
+        drawn = [projects.row(p, INFO, [p], size, theme) for size in SIZES]
         drawn += [projects.featured(hero, INFO, [hero], size, theme) for size in SIZES]
         for svg in drawn:
             root = ElementTree.fromstring(svg)
@@ -25,18 +25,20 @@ def test_every_art_renders_valid_svg_in_every_size_and_theme(art):
             assert float(root.get("height")) > 0
 
 
-def test_cards_share_one_height_whatever_the_art():
-    ps = [{"repo": k, "name": k, "blurb": "Short.", "art": k} for k in ARTS]
-    for size in CARD_SIZES:
-        heights = {ElementTree.fromstring(projects.card(p, INFO, ps, size, THEMES["light"])).get("height")
-                   for p in ps}
-        assert len(heights) == 1
+def test_list_rows_are_full_width_and_one_step_smaller_than_the_featured_project():
+    p = {"repo": "y", "name": "Y", "blurb": "Short.", "art": "cascade"}
+    for size in SIZES:
+        top = dict(p, featured=True)
+        hero = ElementTree.fromstring(projects.featured(top, INFO, [top], size, THEMES["light"]))
+        item = ElementTree.fromstring(projects.row(p, INFO, [p], size, THEMES["light"]))
+        assert hero.get("width") == item.get("width")
+        assert float(item.get("height")) < float(hero.get("height"))
 
 
 def test_zero_stars_are_not_shown():
     p = {"repo": "y", "name": "Y", "blurb": "Does a thing.", "art": None}
-    none = projects.card(p, dict(INFO, stars=0), [p], "pair-420", THEMES["light"])
-    some = projects.card(p, INFO, [p], "pair-420", THEMES["light"])
+    none = projects.row(p, dict(INFO, stars=0), [p], "wide", THEMES["light"])
+    some = projects.row(p, INFO, [p], "wide", THEMES["light"])
     assert "3 stars" in some and "star" not in none.split("</title>")[0]
     assert some.count("<path") > none.count("<path")   # the star outline
 

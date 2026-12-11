@@ -25,13 +25,6 @@ LINK_TILE = {"wide": 264, "mid": 168, "narrow": 108}
 LINK_GAP = 1 / 12
 LINK_WIDTHS = ("34.2%", "34.2%", "31.5%")   # rounded down, so a row never overflows
 
-# Project cards sit two to a row wherever the column has room for a pair of
-# at least the smallest width, else one to a row. A card's width includes
-# its half of the gutter between the two.
-PAIR_WIDTHS = (420, 414, 396, 372, 348, 324, 300)   # 414: a 1280px window
-SOLO = {"solo": 460, "solo-narrow": 340}       # one to a row
-CARD_SIZES = tuple(f"pair-{w}" for w in PAIR_WIDTHS) + tuple(SOLO)
-
 SCROLLBAR = 17   # a desktop browser's page scrollbar
 
 
@@ -48,24 +41,6 @@ def column(viewport: int) -> float:
 def full_size(col: float) -> str:
     """The full-width size drawn nearest the column, by ratio."""
     return min(SIZES, key=lambda s: abs(math.log(col / WIDTHS[s])))
-
-
-def card_size(col: float) -> str:
-    """The card size for a column: the widest pair that fits, else one card a row."""
-    for w in PAIR_WIDTHS:
-        if 2 * w <= col:
-            return f"pair-{w}"
-    return "solo" if col >= 400 else "solo-narrow"
-
-
-def card_width(size: str) -> int:
-    return SOLO[size] if size in SOLO else int(size.removeprefix("pair-"))
-
-
-def solo_shown(size: str) -> float:
-    """Widest column a one-a-row card is shown in, so it fills the column."""
-    cols = [column(v) for v in range(320, 1600) if card_size(column(v)) == size]
-    return math.floor(max(cols)) if cols else card_width(size)
 
 
 def ranges(pick: Callable[[float], str], lo: int = 320, hi: int = 1600) -> list[tuple[int | None, str]]:

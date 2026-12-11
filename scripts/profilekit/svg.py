@@ -16,7 +16,6 @@ class Canvas:
     def __init__(self, width: float, height: float = 0):
         self.width = width
         self.height = height
-        self.shown = 0.0   # width to show the image at, if not its own width
         self.parts: list[str] = []
         self.css: list[str] = []
         self.used: dict[str, set[str]] = {}
@@ -65,10 +64,9 @@ class Canvas:
             for name in sorted(self.used[key], key=lambda n: f.order[n]):
                 defs.append(f'<path id="{f.glyph_id(name)}" d="{f.path(name)}"/>')
         css = f"<style>{''.join(self.css)}</style>" if self.css else ""
-        shown = self.shown or self.width   # README images shrink to the column, never grow past this
         doc = (
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{num(shown)}" '
-            f'height="{num(shown / self.width * self.height)}" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{num(self.width)}" '
+            f'height="{num(self.height)}" '
             f'viewBox="0 0 {num(self.width)} {num(self.height)}" '
             f'role="img" aria-label="{escape(title, {chr(34): "&quot;"})}">'
             f"<title>{escape(title)}</title>{css}<defs>{''.join(defs)}</defs>"

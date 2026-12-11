@@ -1,22 +1,21 @@
-"""Things I've built: a featured project across the column, then the rest as
-cards two to a row (one to a row on narrow columns). Every card opens its
-repository.
+"""Things I've built: a featured project, then the rest as a list, one
+project to a row across the whole column. Every row opens its repository.
 
-A card reads top to bottom: its number and language over a rule, a drawing
-of what the project does, a one-line kind, the name, a short description
-and where the card leads. Star counts show only once there are stars.
+Each row reads the same way: its number and language over a rule, with the
+status on the right; then a drawing of what the project does beside a
+one-line kind, the name, a short description and where the row leads (on
+narrow screens the drawing sits above the words). The featured project is
+the same shape, drawn larger. Star counts show only once there are stars.
 """
 
 from .. import icons
 from ..glyphs import measure
-from ..layout import (CARD_SIZES, WIDTHS, card_size, card_width, fit_text, full_size,
-                      solo_shown, wrap_text)
+from ..layout import WIDTHS, full_size, wrap_text
 from ..svg import Canvas, num
 from ..theme import Theme
 from . import Context, Image, plural
 from .project_art import band
 
-GUTTER = 16     # between two cards in a row; each card carries half of it
 EASE = "cubic-bezier(.2,.8,.2,1)"
 
 
@@ -52,18 +51,14 @@ def images(ctx: Context) -> list[Image]:
         info = ctx.data["projects"].get(p["repo"])
         name = f"project-{p['repo'].replace('/', '-')}"
         href = info["url"] if info else None
-        if is_featured(p, projects):
-            out.append(Image(name, alt(p, info),
-                             (lambda p, info: lambda size, theme: featured(p, info, projects, size, theme))(p, info),
-                             href=href, pick=full_size))
-        else:
-            out.append(Image(name, alt(p, info),
-                             (lambda p, info: lambda size, theme: card(p, info, projects, size, theme))(p, info),
-                             href=href, width=None, sizes=CARD_SIZES, pick=card_size))
+        draw = featured if is_featured(p, projects) else row
+        out.append(Image(name, alt(p, info),
+                         (lambda p, info, draw: lambda size, theme: draw(p, info, projects, size, theme))(p, info, draw),
+                         href=href, pick=full_size, inline=True))
     return out
 
 
-# --- parts every card shares ----------------------------------------------------
+# --- parts every row shares -------------------------------------------------------
 
 def _head(c: Canvas, x: float, w: float, index: int, p: dict, info: dict | None, t: Theme) -> None:
     """The rule, the number and language on the left, status or stars on the right."""
@@ -90,7 +85,7 @@ def _head(c: Canvas, x: float, w: float, index: int, p: dict, info: dict | None,
 
 
 def _lead(c: Canvas, x: float, y: float, info: dict | None, px: float, t: Theme) -> None:
-    """Where the card goes: the repository, or a note that it is private."""
+    """Where the row goes: the repository, or a note that it is private."""
     if info is None:
         c.add(f'<path d="M{num(x + 1)} {num(y - 6)}h8v7h-8z" fill="none" stroke="{t.muted}" '
               f'stroke-width="1.3" stroke-linejoin="round"/><path d="M{num(x + 2.8)} {num(y - 6)}v-2.2'
@@ -111,23 +106,31 @@ def _index(p: dict, projects: list[dict]) -> int:
     return projects.index(p) + 1
 
 
-# --- the featured project -----------------------------------------------------
+# --- the drawing beside the words ------------------------------------------------
 
-FEAT = {  # art height, art scale, name px, blurb px, blurb line
-    "wide": (232, 1.6, 32, 15, 23),
-    "mid": (196, 1.45, 28, 14.5, 22),
-    "narrow": (150, 1.12, 23, 13.5, 20),
+# Per size: drawing width on wide screens (beside the words; narrower screens
+# stack it above them at full width), drawing height, drawing scale, name px,
+# description px, description line height.
+FEAT = {
+    "wide": (500, 232, 1.6, 32, 15, 23),
+    "mid": (None, 196, 1.45, 28, 14.5, 22),
+    "narrow": (None, 150, 1.12, 23, 13.5, 20),
+}
+ROW = {   # the list: the same shape as the featured project, a step smaller
+    "wide": (460, 190, 1.2, 27, 14.5, 22),
+    "mid": (None, 172, 1.3, 25, 14, 21),
+    "narrow": (None, 136, 1.02, 21, 13.5, 20),
 }
 
 
-def featured(p: dict, info: dict | None, projects: list[dict], size: str, t: Theme) -> str:
+def _spread(p: dict, info: dict | None, projects: list[dict], size: str, t: Theme,
+            shape: tuple) -> str:
     W = WIDTHS[size]
-    art_h, scale, name_px, bpx, line = FEAT[size]
+    art_w, art_h, scale, name_px, bpx, line = shape
     c = Canvas(W)
     _head(c, 0, W, _index(p, projects), p, info, t)
     art_top = 38
-    if size == "wide":   # drawing on the left, words on the right
-        art_w = 500
+    if art_w:            # drawing on the left, words on the right
         band(c, 0, art_top, art_w, p.get("art"), t, art_h, scale)
         x, room = art_w + 32, W - art_w - 32
         y = art_top + 14
@@ -148,64 +151,15 @@ def featured(p: dict, info: dict | None, projects: list[dict], size: str, t: The
         c.text(x, y, ln, bpx, t.muted)
     y += line + 14
     _lead(c, x, y, info, 13.5, t)
-    bottom = max(art_top + art_h, y + 8) if size == "wide" else y + 8
+    bottom = max(art_top + art_h, y + 8) if art_w else y + 8
     c.height = bottom + 26
     _motion(c)
     return c.render(alt(p, info))
 
 
-# --- cards two to a row ---------------------------------------------------------
-
-def _card_shape(inner: float) -> tuple[float, float, float, float]:
-    """(art height, art scale, name px, blurb px) for a card's inner width."""
-    if inner >= 380:
-        return 140, 1.06, 22, 14
-    if inner >= 330:
-        return 128, 1.0, 21, 13.5
-    return 116, 0.92, 19.5, 13
+def featured(p: dict, info: dict | None, projects: list[dict], size: str, t: Theme) -> str:
+    return _spread(p, info, projects, size, t, FEAT[size])
 
 
-def _blurb(text: str, width: float, px: float) -> list[str]:
-    return wrap_text(text, width, lambda s: measure(s, px))[:3]
-
-
-def card(p: dict, info: dict | None, projects: list[dict], size: str, t: Theme) -> str:
-    W = card_width(size)
-    pair = size.startswith("pair-")
-    rest = [q for q in projects if not is_featured(q, projects)]
-    side = rest.index(p) % 2 if pair else 0     # 0 left, 1 right
-    inner = W - GUTTER / 2 if pair else W
-    x0 = GUTTER / 2 if pair and side == 1 else 0
-    art_h, scale, name_px, bpx = _card_shape(inner)
-    line = bpx + 6.5
-    # side by side, cards share one height; one to a row, each keeps its own
-    most = (max(len(_blurb(q["blurb"], inner, bpx)) for q in rest) if pair
-            else len(_blurb(p["blurb"], inner, bpx)))
-    kick = any(q.get("kicker") for q in rest)
-
-    art_top = 36
-    y = art_top + art_h + 18
-    if kick:
-        y += 12
-    name_y = y + name_px * 0.98 + (6 if kick else 0)
-    blurb_y = name_y + 8
-    lead_y = blurb_y + most * line + 26
-    c = Canvas(W, lead_y + 22)
-    if size in ("solo", "solo-narrow"):
-        c.shown = solo_shown(size)
-
-    _head(c, x0, inner, _index(p, projects), p, info, t)
-    band(c, x0, art_top, inner, p.get("art"), t, art_h, scale)
-    if p.get("kicker"):
-        c.text(x0, y, fit_text(p["kicker"], inner, lambda s: measure(s, 11.5, "mono", 0.02)),
-               11.5, t.iris_text, "mono", tracking=0.02)
-    name = fit_text(p["name"], inner, lambda s: measure(s, name_px, "display", -0.015))
-    c.text(x0 - 1, name_y, name, name_px, t.ink, "display", tracking=-0.015)
-    by = blurb_y
-    for ln in _blurb(p["blurb"], inner, bpx):
-        by += line
-        c.text(x0, by, ln, bpx, t.muted)
-    _lead(c, x0, lead_y, info, 12.5, t)
-    _motion(c)
-    return c.render(alt(p, info))
-
+def row(p: dict, info: dict | None, projects: list[dict], size: str, t: Theme) -> str:
+    return _spread(p, info, projects, size, t, ROW[size])

@@ -15,7 +15,7 @@ from . import Context, Image
 # Template placeholder -> (title, caption). Order sets the index numbers.
 TITLES = {
     "title_links": ("Find me", "Where I write, compete and share"),
-    "title_projects": ("Things I've built", "Each card opens the project"),
+    "title_projects": ("Things I've built", "Selected work"),
     "title_activity": ("Activity", "The last twelve months on GitHub"),
     "title_stack": ("Stack", "What I reach for first"),
     "title_stats": ("By the numbers", "Redrawn from GitHub every day"),

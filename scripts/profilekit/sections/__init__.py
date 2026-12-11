@@ -20,6 +20,8 @@ class Image:
     width: str | None = "100%"             # <img width> in the README; None: the SVG's own
     sizes: tuple[str, ...] = SIZES         # sizes drawn, one file each per theme
     pick: Callable[[float], str] | None = None
+    inline: bool = False                   # on one line: Markdown then wraps it in a paragraph,
+                                           # as it does a linked image, so rows space evenly
     # pick: README column width -> size to show. None means GitHub's own
     # breakpoints (544px, 1012px), right for repository pages.
 

@@ -41,6 +41,12 @@ def test_linked_picture_has_no_inner_whitespace():
     assert "\n" not in html and "> <" not in html
 
 
+def test_inline_picture_is_one_line_with_or_without_a_link():
+    for kw in ({"inline": True}, {"inline": True, "href": "https://example.com"}):
+        html = readme.picture(img(**kw))
+        assert "\n" not in html and "<picture>" in html
+
+
 def test_fill_rejects_unknown_placeholder():
     with pytest.raises(KeyError):
         readme.fill("{{ nope }}", {})

@@ -39,10 +39,11 @@ def picture(img: Image, base: str = "assets") -> str:
     lines.append(f'  <img src="{src(img.name, last, "light", base)}" '
                  f'alt="{escape(img.alt, quote=True)}"{width}>')
     lines.append("</picture>")
-    if img.href:
-        # No whitespace inside a link: browsers underline it between cards.
+    if img.href or img.inline:
         inner = "".join(line.strip() for line in lines)
-        return f'<a href="{escape(img.href, quote=True)}">{inner}</a>'
+        if img.href:   # no whitespace inside a link: browsers would underline it
+            return f'<a href="{escape(img.href, quote=True)}">{inner}</a>'
+        return inner
     return "\n".join(lines)
 
 

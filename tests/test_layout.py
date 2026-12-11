@@ -28,31 +28,8 @@ def test_full_size_is_the_nearest_by_ratio():
     assert layout.full_size(between + 1) == "wide"
 
 
-def test_cards_pair_up_when_two_fit():
-    assert layout.card_size(846) == "pair-420"
-    assert layout.card_size(839) == "pair-414"
-    assert layout.card_size(827) == "pair-396"
-    assert layout.card_size(600) == "pair-300"
-    assert layout.card_size(599) == "solo"
-    assert layout.card_size(399) == "solo-narrow"
-    for size in layout.CARD_SIZES:
-        if size.startswith("pair-"):
-            assert 2 * layout.card_width(size) == min(c for c in range(200, 900)
-                                                       if layout.card_size(c) == size)
-
-
-def test_every_card_size_is_used_somewhere():
-    used = {size for _, size in layout.ranges(layout.card_size)}
-    assert used == set(layout.CARD_SIZES)
-
-
-def test_solo_cards_fill_the_widest_column_they_get():
-    assert layout.solo_shown("solo") == 599
-    assert layout.solo_shown("solo-narrow") == 399
-
-
 def test_ranges_match_the_pick_for_every_window():
-    for pick in (layout.full_size, layout.card_size):
+    for pick in (layout.full_size, lambda col: "two" if col >= 600 else "one"):
         r = layout.ranges(pick)
         assert r[-1][0] is None
         assert [w for w, _ in r[:-1]] == sorted(w for w, _ in r[:-1])
