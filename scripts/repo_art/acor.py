@@ -33,13 +33,15 @@ SAVINGS = [("Cheapest working tier per bug", 11152), ("C0, then C2", 25762),
 
 HERO_ALT = ("ACOR: Adaptive Context Optimization for LLM-based code defect repair. M.Tech "
             "thesis at CUSAT; Python now, Java next. Animation, an illustration of the method "
-            "on one bug: the router starts at the smallest context tier, C0 (the buggy function "
-            "and its error). The patch fails the bug's failing test, so ACOR adds C1. The C1 "
-            "patch passes the failing test but breaks another test in the same file, so it is "
-            "rejected and ACOR adds C2. The C2 patch passes the failing test and the whole test "
-            "file, so it is accepted and ACOR stops. A meter shows prompt tokens sent so far "
-            "(148, then 306, then 654) against 1,720 for the whole file; these sizes are the "
-            "pilot's median prompt sizes. C3, code from other files, is planned.")
+            "on one bug, through all four tiers: the router starts at the smallest context tier, "
+            "C0 (the buggy function and its error). The patch fails the bug's failing test, so "
+            "ACOR adds C1. The C1 patch passes the failing test but breaks another test in the "
+            "same file, so it is rejected and ACOR adds C2. The C2 patch still breaks the test "
+            "file, so ACOR adds C3, code from other files. The C3 patch passes the failing test "
+            "and the whole test file, so it is accepted and ACOR stops. A meter shows prompt "
+            "tokens sent so far (148, then 306, then 654) against 1,720 for the whole file; "
+            "these sizes are the pilot's median prompt sizes. C3 is planned, and its size is "
+            "not measured yet.")
 
 # (tier, what it adds, median prompt tokens in the pilot: results/pilot_contexts.jsonl,
 # model tokenizer; C0 148, C2 348 and whole file 1,720 are also in PROGRESS.md 2026-11-01)
@@ -49,17 +51,19 @@ HERO_TIERS = [("C0", "the buggy function + its error", 148),
               ("C3", "+ code from other files", None)]
 WHOLE_FILE = 1720
 # What the tests say at each step: (bug's failing test, whole test file); None = not run.
-HERO_STEPS = [(False, None), (True, False), (True, True)]
+HERO_STEPS = [(False, None), (True, False), (True, False), (True, True)]
 HERO_CAPTIONS = [
     "Start small. The router picks C0 before any LLM call. The patch still fails "
     "the bug's test, so ACOR adds C1.",
     "With C1 the bug's test passes, but another test in the same file breaks. "
     "Rejected, so ACOR adds C2.",
-    "With C2 the bug's test and the whole test file pass. The patch is accepted, "
-    "and ACOR stops without sending the whole file.",
+    "With C2 the bug's test passes, but the test file still breaks. Rejected, so "
+    "ACOR adds C3: code from other files.",
+    "With C3 the bug's test and the whole test file pass. The patch is accepted, "
+    "and ACOR stops.",
 ]
-HERO_NOTE = ("Illustration of the method on one bug. Token sizes are median prompt sizes "
-             "from the pilot (20 BugsInPy bugs). C3 is planned.")
+HERO_NOTE = ("Illustration of the method on one bug. C0 to C2 token sizes are median prompt "
+             "sizes from the pilot (20 BugsInPy bugs); C3 is planned and not measured yet.")
 STEP_S, HOLD_S = 4.5, 3.5
 LOOP = len(HERO_STEPS) * STEP_S + HOLD_S       # seconds per loop
 S = 100 * STEP_S / LOOP                         # % of the loop per step
@@ -148,9 +152,18 @@ def hero(size: str, t: Theme) -> str:
                "text" if planned else "mono", anchor="end")
         by = ry + 18
         if planned:
+            # size unknown: a dashed outline, lit in iris once the cascade reaches it
             w = max_bar * 0.62
             c.add(f'<rect x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" height="{bar_h - 1}" '
                   f'rx="3" fill="none" stroke="{t.rule}" stroke-dasharray="4 3"/>')
+            if tried:
+                c.add(f'<rect class="h{k}" x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" '
+                      f'height="{bar_h - 1}" rx="3" fill="{t.tint(t.iris, .22)}" stroke="{t.iris}" '
+                      f'stroke-width="1.4" stroke-dasharray="4 3"/>')
+                css.append(_show(f"h{k}", [(k * S, END)]))
+                _mark(c, bx + w + 15, by + bar_h / 2, all(HERO_STEPS[k]), t, f"m{k}")
+                css.append(_show(f"m{k}", [(k * S + .62 * S, END)]))
+                enters.append((bx + w, by + bar_h / 2))
             continue
         w = bar_w(tok)
         if name == "WF":
@@ -259,7 +272,7 @@ def hero(size: str, t: Theme) -> str:
     label_w = face("mono").width(f"whole file {WHOLE_FILE:,}", 10.5, 0) + 12
     mw = W - label_w
     c.rect(0, my, mw, 10, t.empty, r=5)
-    cum = [sum(sizes[:k + 1]) for k in range(steps)]
+    cum = [sum(sizes[:k + 1]) for k in range(steps)]   # C3 adds nothing measured
     fill = mw * cum[-1] / WHOLE_FILE
     c.rect(0, my, fill, 10, t.iris, r=5, extra=' class="cost"')
     keys = "".join(f"{k * S + .08 * S:.2f}%{{transform:scaleX({(cum[k - 1] if k else 0) / cum[-1]:.3f})}}"
@@ -270,7 +283,8 @@ def hero(size: str, t: Theme) -> str:
     c.text(mw + 6, my + 9, f"whole file {WHOLE_FILE:,}", 10.5, t.muted, "mono")
     for k, total in enumerate(cum):
         cls = f"v{k}" + ("" if k == final else " motion")
-        c.text(mw * total / WHOLE_FILE + 6, my + 9, f"{total:,}", 11, t.ink, "mono", extra=f' class="{cls}"')
+        label = f"{total:,}" if HERO_TIERS[k][2] else f"{total:,} + C3"
+        c.text(mw * total / WHOLE_FILE + 6, my + 9, label, 11, t.ink, "mono", extra=f' class="{cls}"')
         css.append(_show(f"v{k}", [window(k, .22)]))
     y = my + 10
     for line in wrap_text(HERO_NOTE, W, lambda s: measure(s, 10.5)):
