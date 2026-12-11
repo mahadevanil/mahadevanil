@@ -59,8 +59,8 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     # Stat tiles: one row of four, or two rows of two on phones.
     per_row = 2 if size == "narrow" else 4
     tile_w = W / per_row
-    y0 = base + 54
-    row_h = 58
+    y0 = base + 62
+    row_h = 66
     for i, (value, unit, label, short, hot) in enumerate(tiles(ctx)):
         col, row = i % per_row, i // per_row
         x = col * tile_w + (0 if col == 0 else 16)
@@ -68,9 +68,9 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
         label = label if measure(label, 12) <= room else short
         y = y0 + row * row_h
         if col:
-            c.line(col * tile_w + .5, y - 22, col * tile_w + .5, y + 22, t.rule)
-        big = 26 if size != "narrow" else 24
-        w = c.text(x, y, value, big, t.turmeric if hot else t.ink, "mono")
+            c.line(col * tile_w + .5, y - 26, col * tile_w + .5, y + 22, t.rule)
+        big = 32 if size != "narrow" else 28
+        w = c.text(x, y, value, big, t.turmeric if hot else t.ink, "display", tracking=-0.02)
         if unit:
             c.text(x + w + 5, y, unit, 13, t.muted)
         c.text(x, y + 20, label, 12, t.muted)

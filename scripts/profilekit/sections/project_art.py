@@ -251,10 +251,10 @@ def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
 ARTS: dict[str, Art] = {"can-bus": can_bus, "cytology": cytology, "cascade": cascade, "drops": drops}
 
 
-def band(c: Canvas, x, y, w, kind: str | None, t: Theme) -> float:
+def band(c: Canvas, x, y, w, kind: str | None, t: Theme, h: float = ART_H) -> float:
     """Draw the illustration band and return its height."""
-    c.add(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{ART_H}" rx="8" '
-          f'fill="{t.tint(t.iris, 0.05)}"/>')
-    css = ARTS[kind or "drops"](c, x + 8, y + 6, w - 16, ART_H - 12, t)
+    c.add(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" rx="10" '
+          f'fill="{t.tint(t.iris, 0.06)}"/>')
+    css = ARTS[kind or "drops"](c, x + 12, y + 10, w - 24, h - 20, t)
     c.style(css + REDUCED)
-    return ART_H
+    return h

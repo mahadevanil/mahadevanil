@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from profilekit import config, github, readme  # noqa: E402
 from profilekit.layout import SIZES  # noqa: E402
-from profilekit.sections import Context, activity, header, links, projects, stack, stats  # noqa: E402
+from profilekit.sections import Context, activity, header, links, projects, stack, stats, titles  # noqa: E402
 from profilekit.theme import THEMES  # noqa: E402
 
 ROOT = config.ROOT
@@ -73,6 +73,7 @@ def main() -> None:
     ctx = Context(cfg, data)
 
     sections = {key: mod.images(ctx) for key, mod in SECTIONS.items()}
+    sections.update(titles.images(ctx))
     files: dict[str, str] = {}
     for images in sections.values():
         for img in images:

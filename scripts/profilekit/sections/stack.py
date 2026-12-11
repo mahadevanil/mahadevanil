@@ -27,6 +27,8 @@ def draw(stack: list[dict], size: str, t: Theme) -> str:
     label_w = 132 if side else 0
     y = 0.0
     for gi, group in enumerate(stack):
+        if gi:
+            c.rect(0, y - 10, W, 1, t.rule)
         accent = t.iris if gi % 2 == 0 else t.turmeric
         chips_x = label_w
         if side:
@@ -44,6 +46,6 @@ def draw(stack: list[dict], size: str, t: Theme) -> str:
             c.add(f'<rect x="{num(x + .5)}" y="{num(yy + .5)}" width="{num(w - 1)}" '
                   f'height="{CHIP_H - 1}" rx="{CHIP_H / 2 - .5}" fill="none" stroke="{t.rule}"/>')
             c.text(x + CHIP_PAD, yy + CHIP_H / 2 + 4.3, tool, CHIP_PX, t.ink)
-        y += (spots[-1][1] if spots else 0) + CHIP_H + (18 if side else 22)
-    c.height = y - (18 if side else 22) + 1
+        y += (spots[-1][1] if spots else 0) + CHIP_H + (21 if side else 24)
+    c.height = y - (21 if side else 24) + 1
     return c.render(alt(stack))

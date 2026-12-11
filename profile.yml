@@ -3,6 +3,10 @@ login: mahadevanil
 name: Mahadev K Anil
 title: Applied ML engineer · LLMs for code analysis
 location: Bengaluru, India
+# One line under the name, separated by dots; the location comes last.
+facts:
+  - Student Trainee, Bosch Global Software Technologies
+  - M.Tech AI & Data Science, CUSAT
 
 # Count private repos' languages in the language bar (needs PROFILE_TOKEN).
 # Repo names never appear in the images either way.

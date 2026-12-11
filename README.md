@@ -5,14 +5,21 @@
   <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/header-mid-dark.svg">
   <source media="(max-width: 1011.98px)" srcset="assets/header-mid-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-wide-dark.svg">
-  <img src="assets/header-wide-light.svg" alt="Mahadev K Anil. Applied ML engineer, LLMs for code analysis. Bengaluru, India. Contribution calendar: 220 contributions in the last year, busiest month January 2026 with 62." width="100%">
+  <img src="assets/header-wide-light.svg" alt="Mahadev K Anil. Applied ML engineer, LLMs for code analysis. Student Trainee, Bosch Global Software Technologies. M.Tech AI &amp; Data Science, CUSAT. Bengaluru, India. Contribution calendar: 196 contributions in the last year, busiest month January 2026 with 62." width="100%">
 </picture>
 
 I'm a Student Trainee at Bosch Global Software Technologies in Bengaluru, where I work on using large language models for static analysis of automotive C code. I'm also doing an M.Tech in AI and Data Science at CUSAT (2025 to 2027). My thesis, ACOR, predicts how much code context an LLM needs to fix a bug before the first call, and adds more only when the tests fail, to cut the cost of each repair.
 
 Before this I was an AI engineer at StratAgile, building speech-to-text pipelines on Vertex AI, and from 2021 to 2023 I built Flutter apps at Reon Technologies. I like small tools that do one job well and numbers that show whether an idea worked.
 
-### Find me
+<picture>
+  <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/section-links-narrow-dark.svg">
+  <source media="(max-width: 543.98px)" srcset="assets/section-links-narrow-light.svg">
+  <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/section-links-mid-dark.svg">
+  <source media="(max-width: 1011.98px)" srcset="assets/section-links-mid-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/section-links-wide-dark.svg">
+  <img src="assets/section-links-wide-light.svg" alt="Find me" width="100%">
+</picture>
 
 <p>
 <a href="https://www.linkedin.com/in/mahadev-k-anil-328baa224/"><picture><source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/link-linkedin-narrow-dark.svg"><source media="(max-width: 543.98px)" srcset="assets/link-linkedin-narrow-light.svg"><source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/link-linkedin-mid-dark.svg"><source media="(max-width: 1011.98px)" srcset="assets/link-linkedin-mid-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-wide-dark.svg"><img src="assets/link-linkedin-wide-light.svg" alt="LinkedIn: mahadev-k-anil"></picture></a>
@@ -23,7 +30,14 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
 <a href="https://drive.google.com/file/d/1z-H50hhAVrygLk_UalTDqLpgFKc4ctbx/view?usp=sharing"><picture><source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/link-resume-narrow-dark.svg"><source media="(max-width: 543.98px)" srcset="assets/link-resume-narrow-light.svg"><source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/link-resume-mid-dark.svg"><source media="(max-width: 1011.98px)" srcset="assets/link-resume-mid-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/link-resume-wide-dark.svg"><img src="assets/link-resume-wide-light.svg" alt="Resume: PDF on Google Drive"></picture></a>
 </p>
 
-### Things I've built
+<picture>
+  <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/section-projects-narrow-dark.svg">
+  <source media="(max-width: 543.98px)" srcset="assets/section-projects-narrow-light.svg">
+  <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/section-projects-mid-dark.svg">
+  <source media="(max-width: 1011.98px)" srcset="assets/section-projects-mid-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/section-projects-wide-dark.svg">
+  <img src="assets/section-projects-wide-light.svg" alt="Things I&#x27;ve built" width="100%">
+</picture>
 
 <p>
 <a href="https://github.com/mahadevanil/can-intrusion-detection"><picture><source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/project-can-intrusion-detection-narrow-dark.svg"><source media="(max-width: 543.98px)" srcset="assets/project-can-intrusion-detection-narrow-light.svg"><source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/project-can-intrusion-detection-mid-dark.svg"><source media="(max-width: 1011.98px)" srcset="assets/project-can-intrusion-detection-mid-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-can-intrusion-detection-wide-dark.svg"><img src="assets/project-can-intrusion-detection-wide-light.svg" alt="CAN intrusion detection: Flags injected frames on a car&#x27;s CAN bus, learned from normal driving and sized for in-vehicle edge hardware. Written in Python. 0 stars."></picture></a>
@@ -38,7 +52,14 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
 <a href="https://github.com/mahadevanil/urologic-cytology-ai"><picture><source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/project-urologic-cytology-ai-narrow-dark.svg"><source media="(max-width: 543.98px)" srcset="assets/project-urologic-cytology-ai-narrow-light.svg"><source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/project-urologic-cytology-ai-mid-dark.svg"><source media="(max-width: 1011.98px)" srcset="assets/project-urologic-cytology-ai-mid-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/project-urologic-cytology-ai-wide-dark.svg"><img src="assets/project-urologic-cytology-ai-wide-light.svg" alt="UroLogic: Urine cytology reports on a phone, fully offline. Large medical vision models distilled into a 40 MB on-device model. Written in Jupyter Notebook. 0 stars."></picture></a>
 </p>
 
-### Activity
+<picture>
+  <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/section-activity-narrow-dark.svg">
+  <source media="(max-width: 543.98px)" srcset="assets/section-activity-narrow-light.svg">
+  <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/section-activity-mid-dark.svg">
+  <source media="(max-width: 1011.98px)" srcset="assets/section-activity-mid-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/section-activity-wide-dark.svg">
+  <img src="assets/section-activity-wide-light.svg" alt="Activity" width="100%">
+</picture>
 
 <picture>
   <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/activity-narrow-dark.svg">
@@ -49,7 +70,14 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
   <img src="assets/activity-wide-light.svg" alt="Contributions per month over the last 12 months: January 2026 62, February 2026 51, March 2026 0, April 2026 0, May 2026 32, June 2026 9, July 2026 0, August 2026 0, September 2026 0, October 2026 16, November 2026 13, December 2026 37. Longest streak 19 days, current streak 6 days. 110 commits in total, 1 merged pull request." width="100%">
 </picture>
 
-### Stack
+<picture>
+  <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/section-stack-narrow-dark.svg">
+  <source media="(max-width: 543.98px)" srcset="assets/section-stack-narrow-light.svg">
+  <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/section-stack-mid-dark.svg">
+  <source media="(max-width: 1011.98px)" srcset="assets/section-stack-mid-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/section-stack-wide-dark.svg">
+  <img src="assets/section-stack-wide-light.svg" alt="Stack" width="100%">
+</picture>
 
 <picture>
   <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/stack-narrow-dark.svg">
@@ -60,7 +88,14 @@ Before this I was an AI engineer at StratAgile, building speech-to-text pipeline
   <img src="assets/stack-wide-light.svg" alt="Tools I work with. LLMs &amp; agents: PyTorch, Hugging Face, vLLM, LangChain, RAG, Vertex AI. ML: scikit-learn, XGBoost, pandas. Engineering: Python, C, Dart/Flutter, FastAPI, Docker, GitHub Actions, GCP." width="100%">
 </picture>
 
-### Stats
+<picture>
+  <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/section-stats-narrow-dark.svg">
+  <source media="(max-width: 543.98px)" srcset="assets/section-stats-narrow-light.svg">
+  <source media="(max-width: 1011.98px) and (prefers-color-scheme: dark)" srcset="assets/section-stats-mid-dark.svg">
+  <source media="(max-width: 1011.98px)" srcset="assets/section-stats-mid-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/section-stats-wide-dark.svg">
+  <img src="assets/section-stats-wide-light.svg" alt="By the numbers" width="100%">
+</picture>
 
 <picture>
   <source media="(max-width: 543.98px) and (prefers-color-scheme: dark)" srcset="assets/stats-narrow-dark.svg">

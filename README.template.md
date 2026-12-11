@@ -4,22 +4,22 @@ I'm a Student Trainee at Bosch Global Software Technologies in Bengaluru, where 
 
 Before this I was an AI engineer at StratAgile, building speech-to-text pipelines on Vertex AI, and from 2021 to 2023 I built Flutter apps at Reon Technologies. I like small tools that do one job well and numbers that show whether an idea worked.
 
-### Find me
+{{ title_links }}
 
 {{ links }}
 
-### Things I've built
+{{ title_projects }}
 
 {{ projects }}
 
-### Activity
+{{ title_activity }}
 
 {{ activity }}
 
-### Stack
+{{ title_stack }}
 
 {{ stack }}
 
-### Stats
+{{ title_stats }}
 
 {{ stats }}

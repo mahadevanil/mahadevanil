@@ -23,6 +23,7 @@ FONT_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 FACES = {
     "text": ("AtkinsonHyperlegibleNext[wght].ttf", 400),
     "bold": ("AtkinsonHyperlegibleNext[wght].ttf", 700),
+    "display": ("AtkinsonHyperlegibleNext[wght].ttf", 800),
     "mono": ("AtkinsonHyperlegibleMono[wght].ttf", 500),
 }
 

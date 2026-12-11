@@ -7,7 +7,7 @@ from ..svg import Canvas
 from ..theme import Theme
 from . import Context, Image
 
-LABEL_PX, HANDLE_PX, PAD = 13.5, 11.5, 13
+LABEL_PX, HANDLE_PX, PAD = 14, 11.5, 14
 
 
 def split_handle(handle: str, max_width: float, px: float = HANDLE_PX) -> list[str]:
@@ -31,21 +31,23 @@ def images(ctx: Context) -> list[Image]:
 
 
 def draw(link: dict, all_links: list[dict], size: str, t: Theme) -> str:
-    W = LINK_CARD[size]
-    inner = W - 2 * PAD
-    # Every card at one size gets the height of the tallest, so rows line up.
+    full = LINK_CARD[size]
+    W = full - 8               # 8px gutter right and below each tile
+    text_x = PAD + 40
+    inner = W - text_x - 26
+    # Every tile at one size gets the height of the tallest, so rows line up.
     lines = max(len(split_handle(lk["handle"], inner)) for lk in all_links)
-    H = 58 + (lines - 1) * 15
-    c = Canvas(W, H)
-    c.add(f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="10" fill="none" '
-          f'stroke="{t.rule}"/>')
-    c.add(icons.place(icons.ICONS[link["icon"]](t.iris, t.page), PAD - 2, 9, 0.9))
-    label_room = W - (PAD + 22) - 20
-    c.text(PAD + 22, 24, fit_text(link["label"], label_room, lambda s: measure(s, LABEL_PX, "bold")),
+    H = 60 + (lines - 1) * 15
+    c = Canvas(full, H + 8)
+    c.rect(0, 0, W, H, t.tint(t.iris, 0.07), r=12)
+    c.rect(PAD, H / 2 - 15, 30, 30, t.tint(t.iris, 0.16), r=8)
+    c.add(icons.place(icons.ICONS[link["icon"]](t.iris, t.tint(t.iris, 0.16)), PAD + 6, H / 2 - 9, 0.9))
+    c.text(text_x, H / 2 - 4 - (lines - 1) * 7.5,
+           fit_text(link["label"], inner, lambda s: measure(s, LABEL_PX, "bold")),
            LABEL_PX, t.ink, "bold")
-    c.add(icons.place(icons.arrow(t.muted), W - 17, 4, 0.6))
-    y = 44
+    y = H / 2 + 14 - (lines - 1) * 7.5
     for line in split_handle(link["handle"], inner):
-        c.text(PAD, y, line, HANDLE_PX, t.muted)
+        c.text(text_x, y, line, HANDLE_PX, t.muted)
         y += 15
+    c.add(icons.place(icons.arrow(t.turmeric), W - 22, H / 2 - 6, 0.7))
     return c.render(f"{link['label']}: {link['handle']}")

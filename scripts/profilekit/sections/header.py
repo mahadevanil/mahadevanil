@@ -1,6 +1,6 @@
 """Header: name, title, location and the contribution calendar with a snake."""
 
-from ..layout import CALENDAR_WEEKS, WIDTHS, wrap_text
+from ..layout import CALENDAR_WEEKS, WIDTHS
 from ..glyphs import measure
 from ..svg import Canvas, num
 from ..theme import Theme
@@ -21,7 +21,8 @@ def alt(ctx: Context) -> str:
     if best and best[1]:
         y, m = best[0].split("-")
         busiest = f", busiest month {MONTH_NAMES[int(m) - 1]} {y} with {best[1]:,}"
-    return (f"{p['name']}. {spoken(p['title'])}. {p['location']}. Contribution calendar: "
+    facts = "".join(f"{f}. " for f in p.get("facts", []))
+    return (f"{p['name']}. {spoken(p['title'])}. {facts}{p['location']}. Contribution calendar: "
             f"{plural(ctx.data['last_year_total'], 'contribution')} in the last year{busiest}.")
 
 
@@ -29,29 +30,45 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     p = ctx.profile
     W = WIDTHS[size]
     c = Canvas(W)
-    name_px = {"wide": 32, "mid": 28, "narrow": 25}[size]
-    y = name_px
-    c.text(0, y, p["name"], name_px, t.ink, "bold", tracking=-0.01)
 
-    loc_px = 14 if size != "narrow" else 13
-    title_px = {"wide": 16, "mid": 15, "narrow": 14}[size]
+    # Kicker: the title in small tracked capitals above the name.
+    kick_px = 13 if size != "narrow" else 12
+    kicker = p["title"]
+    if measure(kicker, kick_px, "mono", 0.02) > W:
+        kicker = kicker.split(" · ")[0]
+    c.text(0, 14, kicker, kick_px, t.iris, "mono", tracking=0.02)
+
+    # Name: as large as fits, up to a cap per size.
+    name_px = {"wide": 66, "mid": 52, "narrow": 40}[size]
+    while measure(p["name"], name_px, "display", -0.03) > W and name_px > 20:
+        name_px -= 1
+    y = 26 + name_px * 0.8
+    c.text(-name_px * 0.04, y, p["name"], name_px, t.ink, "display", tracking=-0.03)
+
+    # Facts in one row with dots between them, wrapping when needed.
+    y = _facts(c, y + 34, list(p.get("facts", [])), p["location"],
+               14 if size != "narrow" else 13, W, t)
+
+    # Calendar caption between two rules' worth of space.
+    y += 22
+    c.rect(0, y, W, 1, t.rule)
+    y += 26
+    cap_px = 12.5 if size != "narrow" else 12
+    caption = "One square per day, the last twelve months"
     if size == "narrow":
-        for line in wrap_text(p["title"], W, lambda s: measure(s, title_px)):
-            y += title_px + 10
-            c.text(0, y, line, title_px, t.muted)
-        y += loc_px + 10
-        _location(c, 0, y, p["location"], loc_px, t, anchor="start")
-    else:
-        _location(c, W, name_px - 2, p["location"], loc_px, t, anchor="end")
-        y += title_px + 12
-        c.text(0, y, p["title"], title_px, t.muted)
+        caption = "One square per day"
+    c.text(0, y, caption, cap_px, t.muted)
+    total = f"{ctx.data['last_year_total']:,}"
+    rest = " contributions"
+    rw = c.text(W, y, rest, cap_px, t.muted, anchor="end")
+    c.text(W - rw, y, total, cap_px, t.ink, "bold", anchor="end")
 
     # Calendar
     weeks = ctx.weeks[-CALENDAR_WEEKS[size]:]
     pitch = W / len(weeks)
     gap = max(2.5, round(pitch * 0.18, 1))
     cell = pitch - gap
-    month_y = y + 34
+    month_y = y + 28
     top = month_y + 9
     _month_labels(c, weeks, pitch, gap, month_y, t)
 
@@ -71,23 +88,32 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
             c.rect(x, yy, cell, cell, levels[level], r=radius)
     c.add(snake)
 
-    # Footer: total on the left, legend on the right (or below if it won't fit)
-    bottom = top + 7 * pitch
-    fy = bottom + 22
+    fy = top + 7 * pitch + 22
     foot_px = 13 if size != "narrow" else 12.5
-    total = f"{ctx.data['last_year_total']:,}"
-    w1 = c.text(0, fy, total, foot_px, t.ink, "bold")
-    rest = " contributions in the last year"
-    c.text(w1, fy, rest, foot_px, t.muted)
-    left_w = w1 + measure(rest, foot_px)
-    legend_w = _legend_width(foot_px)
-    if left_w + legend_w + 16 <= W:
-        _legend(c, W - legend_w, fy, foot_px, levels, t)
-    else:
-        fy += foot_px + 12
-        _legend(c, 0, fy, foot_px, levels, t)
+    _legend(c, W - _legend_width(foot_px), fy, foot_px, levels, t)
     c.height = fy + 6
     return c.render(alt(ctx))
+
+
+def _facts(c: Canvas, y, facts, location, px, W, t: Theme) -> float:
+    """Lay out facts then the location (with a pin), dots between; returns last baseline."""
+    items = [(f, 0) for f in facts] + [(location, 14)]
+    dot = 18  # space a separator dot takes
+    x = 0.0
+    for i, (text, icon) in enumerate(items):
+        w = icon + measure(text, px)
+        if x > 0 and x + dot + w > W:
+            x, y = 0.0, y + px + 12
+        elif x > 0:
+            c.add(f'<circle cx="{num(x + dot / 2)}" cy="{num(y - px * 0.33)}" r="2.5" '
+                  f'fill="{t.turmeric}"/>')
+            x += dot
+        if icon:
+            _location(c, x, y, text, px, t, anchor="start")
+        else:
+            c.text(x, y, text, px, t.ink if i == 0 else t.muted)
+        x += w
+    return y
 
 
 def _location(c: Canvas, x, y, text, px, t: Theme, anchor) -> None:

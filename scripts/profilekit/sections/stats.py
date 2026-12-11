@@ -54,13 +54,13 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     W = WIDTHS[size]
     c = Canvas(W)
     nums = numbers(ctx)
-    big = {"wide": 30, "mid": 26, "narrow": 24}[size]
+    big = {"wide": 40, "mid": 34, "narrow": 28}[size]
     col_w = W / len(nums)
     for i, (value, label) in enumerate(nums):
         x = i * col_w + (0 if i == 0 else 16)
         if i:
             c.line(i * col_w + .5, 4, i * col_w + .5, big + 22, t.rule)
-        c.text(x, big, value, big, t.ink, "mono")
+        c.text(x, big, value, big, t.ink, "display", tracking=-0.02)
         lw = col_w - (16 if i else 0) - 8
         c.text(x, big + 22, label if measure(label, 12) <= lw else label.split(" · ")[0], 12, t.muted)
 
