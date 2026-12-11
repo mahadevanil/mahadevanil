@@ -3,7 +3,7 @@
 #     name: Shown title           (optional, defaults to the repo name)
 #     blurb: One line on what it does.
 #     kicker: What kind of work   (optional, a few words over the name)
-#     status: In progress         (optional, an amber tag on the card)
+#     status: In progress         (optional, a gold tag on the card)
 #     art: can-bus | cytology | cascade | drops   (optional card animation)
 #     featured: true              (optional: the first one marked spans the
 #                                  column, drawing beside its words)

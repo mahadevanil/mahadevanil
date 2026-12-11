@@ -65,9 +65,9 @@ def hero(size: str, t: Theme) -> str:
 
     low = bus + 34
     ax, dx = W * 0.16, W - nw - W * 0.06
-    node(c, ax, low, nw, nh, "OBD-II port", "attacker", t, stroke=t.turmeric, title_px=12, sub_px=10.5)
-    node(c, dx, low, nw, nh, "Detector", "this project", t, stroke=t.iris, title_px=12, sub_px=10.5)
-    for x, col in ((ax, t.turmeric), (dx, t.iris)):
+    node(c, ax, low, nw, nh, "OBD-II port", "attacker", t, stroke=t.signal, title_px=12, sub_px=10.5)
+    node(c, dx, low, nw, nh, "Detector", "this project", t, stroke=t.primary, title_px=12, sub_px=10.5)
+    for x, col in ((ax, t.signal), (dx, t.primary)):
         c.line(x + nw / 2, bus + 4, x + nw / 2, low, col, 1.3)
 
     # frames riding the bus; frame 0 is the injected one
@@ -89,7 +89,7 @@ def hero(size: str, t: Theme) -> str:
     for k in range(n):
         injected = k == 0
         static_x = W * (0.07 + 0.155 * k)   # where frames sit when motion is off
-        col = t.turmeric if injected else t.tint(t.iris, 0.75)
+        col = t.signal if injected else t.tint(t.primary, 0.75)
         cls = "inj" if injected else "fr"
         delay = f' style="animation-delay:-{num(k * LOOP / n)}s"' if k else ""
         c.add(f'<g transform="translate({num(static_x)} 0)" class="{cls}"{delay}>'
@@ -97,10 +97,10 @@ def hero(size: str, t: Theme) -> str:
         c.text(fw / 2, bus + 3.6, ids[k], 9.5, "#ffffff" if injected else t.page, "mono", anchor="middle")
         c.add("</g>")
     c.add(f'<rect class="ring motion" x="{num(dx - 6)}" y="{num(low - 6)}" width="{num(nw + 12)}" '
-          f'height="{num(nh + 12)}" rx="14" fill="none" stroke="{t.turmeric}" stroke-width="2"/>')
+          f'height="{num(nh + 12)}" rx="14" fill="none" stroke="{t.signal}" stroke-width="2"/>')
     c.add(f'<g class="ring motion">')
     c.text(dx + nw + 6 if size == "wide" else dx + nw / 2, low + nh + 20, "flagged", 11.5,
-           t.turmeric, "bold", anchor="start" if size == "wide" else "middle")
+           t.signal, "bold", anchor="start" if size == "wide" else "middle")
     c.add("</g>")
     motion(c, "".join(css))
     c.height = low + nh + 26
@@ -144,7 +144,7 @@ def _strip(c: Canvas, x, y, w, h, kind: str, t: Theme, seed: int) -> None:
     c.add(f'<rect x="{num(x + .5)}" y="{num(y + .5)}" width="{num(w - 1)}" height="{num(h - 1)}" '
           f'rx="8" fill="none" stroke="{t.rule}"/>')
     c.add(f'<rect x="{num(x + w * BURST[0])}" y="{num(y + 1)}" width="{num(w * (BURST[1] - BURST[0]))}" '
-          f'height="{num(h - 2)}" fill="{t.tint(t.turmeric, 0.08)}"/>')
+          f'height="{num(h - 2)}" fill="{t.tint(t.signal, 0.08)}"/>')
     pad = 11
     ypos = lambda f: y + pad + f * (h - 2 * pad)   # noqa: E731  f = 0 is ID 000, at the top
     dots = []
@@ -160,11 +160,11 @@ def _strip(c: Canvas, x, y, w, h, kind: str, t: Theme, seed: int) -> None:
     px = a + 2
     while px < b - 2:
         f = {"dos": 0.0, "fuzzy": rng.random(), "gear": 0.55, "rpm": 0.3}[kind]
-        dots.append(f'<circle cx="{num(px)}" cy="{num(ypos(f))}" r="2" fill="{t.turmeric}"/>')
+        dots.append(f'<circle cx="{num(px)}" cy="{num(ypos(f))}" r="2" fill="{t.signal}"/>')
         px += step
     c.add("".join(dots))
     c.add(f'<path class="sweep motion" d="M{num(x + pad)} {num(y + 3)}V{num(y + h - 3)}" '
-          f'stroke="{t.iris}" stroke-width="1.5"/>')
+          f'stroke="{t.primary}" stroke-width="1.5"/>')
 
 
 def attacks(size: str, t: Theme) -> str:
@@ -178,7 +178,7 @@ def attacks(size: str, t: Theme) -> str:
     legend_y = 11
     if not stacked:
         lx = W - measure("injected", 11) - 12
-        c.add(f'<circle cx="{num(lx)}" cy="{legend_y - 4}" r="3" fill="{t.turmeric}"/>')
+        c.add(f'<circle cx="{num(lx)}" cy="{legend_y - 4}" r="3" fill="{t.signal}"/>')
         c.text(lx + 7, legend_y, "injected", 11, t.muted)
         lx -= measure("normal", 11) + 24
         c.add(f'<circle cx="{num(lx)}" cy="{legend_y - 4}" r="3" fill="{t.muted}"/>')
@@ -198,7 +198,7 @@ def attacks(size: str, t: Theme) -> str:
     if stacked:
         c.add(f'<circle cx="4" cy="{num(y + 2)}" r="3" fill="{t.muted}"/>')
         c.text(11, y + 6, "normal", 11, t.muted)
-        c.add(f'<circle cx="68" cy="{num(y + 2)}" r="3" fill="{t.turmeric}"/>')
+        c.add(f'<circle cx="68" cy="{num(y + 2)}" r="3" fill="{t.signal}"/>')
         c.text(75, y + 6, "injected (shaded: attack window)", 11, t.muted)
         y += 12
     sweep = sw - 16
@@ -229,16 +229,16 @@ def _unknown(c: Canvas, x, y, w, h, t: Theme) -> None:
     for cid in ("18F", "260", "316", "43F", "..."):
         bw = measure(cid, 11, ) + 16
         c.add(f'<rect x="{num(cx)}" y="{num(y + 52)}" width="{num(bw)}" height="20" rx="5" '
-              f'fill="none" stroke="{t.iris}"/>')
+              f'fill="none" stroke="{t.primary}"/>')
         c.text(cx + bw / 2, y + 66, cid, 11, t.ink, "mono", anchor="middle")
         cx += bw + 6
     c.text(x + 14, y + 98, "incoming frame:", 11, t.muted)
     fx = x + 14 + measure("incoming frame:", 11) + 10
     c.add(f'<g class="pop"><rect x="{num(fx)}" y="{num(y + 84)}" width="44" height="20" rx="5" '
-          f'fill="{t.turmeric}"/>')
+          f'fill="{t.signal}"/>')
     c.text(fx + 22, y + 98, "000", 11, "#ffffff", "mono", anchor="middle")
     c.add("</g>")
-    c.text(x + 14, y + h - 16, "not in the list, so flagged", 12, t.turmeric, "bold")
+    c.text(x + 14, y + h - 16, "not in the list, so flagged", 12, t.signal, "bold")
 
 
 def _too_soon(c: Canvas, x, y, w, h, t: Theme) -> None:
@@ -250,16 +250,16 @@ def _too_soon(c: Canvas, x, y, w, h, t: Theme) -> None:
     period = (x1 - x0 - 10) / 4
     ticks = [x0 + 5 + k * period for k in range(5)]
     for k, tx in enumerate(ticks):
-        c.add(f'<rect x="{num(tx - 3)}" y="{num(line_y - 14)}" width="6" height="14" rx="1.5" fill="{t.iris}"/>')
+        c.add(f'<rect x="{num(tx - 3)}" y="{num(line_y - 14)}" width="6" height="14" rx="1.5" fill="{t.primary}"/>')
     # gap label between the first two
     c.add(f'<path d="M{num(ticks[0])} {num(line_y + 8)}h{num(period)}" stroke="{t.muted}" '
           f'stroke-dasharray="2 2"/>')
     c.text(ticks[0] + period / 2, line_y + 22, "10 ms", 10.5, t.muted, "mono", anchor="middle")
     ix = ticks[2] + period * 0.1
     c.add(f'<g class="pop"><rect x="{num(ix - 3)}" y="{num(line_y - 14)}" width="6" height="14" '
-          f'rx="1.5" fill="{t.turmeric}"/></g>')
-    c.text(ix + 6, line_y - 20, "1 ms", 10.5, t.turmeric, "mono")
-    c.text(x + 14, y + h - 16, "1 ms < 0.5 × 10 ms, so flagged", 12, t.turmeric, "bold")
+          f'rx="1.5" fill="{t.signal}"/></g>')
+    c.text(ix + 6, line_y - 20, "1 ms", 10.5, t.signal, "mono")
+    c.text(x + 14, y + h - 16, "1 ms < 0.5 × 10 ms, so flagged", 12, t.signal, "bold")
 
 
 def rule(size: str, t: Theme) -> str:
@@ -322,14 +322,14 @@ def plan(size: str, t: Theme) -> str:
 
 def _step(c: Canvas, x, y, w, h, title, sub, when, i, t: Theme) -> None:
     done, now = i in DONE, i in NOW
-    stroke = t.iris if (done or now) else t.rule
+    stroke = t.primary if (done or now) else t.rule
     if now:
         c.add(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" rx="10" '
-              f'fill="{t.tint(t.iris, 0.1)}"/>')
+              f'fill="{t.tint(t.primary, 0.1)}"/>')
     node(c, x, y, w, h, title, sub, t, stroke=stroke, title_px=13, sub_px=11)
     label = when + (" · done" if done else " · now" if now else "")
     c.text(x + w / 2 if w < 300 else x + 12, y + h + 16, label, 10.5,
-           t.iris if (done or now) else t.muted, "mono", anchor="middle" if w < 300 else "start")
+           t.primary if (done or now) else t.muted, "mono", anchor="middle" if w < 300 else "start")
 
 
 IMAGES = [

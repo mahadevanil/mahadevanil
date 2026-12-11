@@ -83,7 +83,7 @@ def tiles(c: Canvas, y0: float, items: list[tuple[str, str, str, bool]], per_row
         y = y0 + row * row_h + big
         if col:
             c.line(col * tile_w + .5, y - big + 2, col * tile_w + .5, y + 22, t.rule)
-        w = c.text(x, y, value, big, t.turmeric if hot else t.ink, "mono")
+        w = c.text(x, y, value, big, t.signal if hot else t.ink, "mono")
         if unit:
             c.text(x + w + 5, y, unit, 13, t.muted)
         for j, line in enumerate(label_lines(i, label)):
@@ -101,7 +101,7 @@ def chips(c: Canvas, y: float, labels: list[str], t: Theme) -> float:
         w = measure(label, 12) + 34
         if x and x + w > c.width:
             x, y = 0.0, y + h + gap
-        dot = t.iris if i % 2 == 0 else t.turmeric
+        dot = t.primary if i % 2 == 0 else t.signal
         c.add(f'<rect x="{num(x + .5)}" y="{num(y + .5)}" width="{num(w - 1)}" height="{h - 1}" '
               f'rx="{h / 2 - .5}" fill="none" stroke="{t.rule}"/>'
               f'<circle cx="{num(x + 14)}" cy="{num(y + h / 2)}" r="4" fill="{dot}"/>')

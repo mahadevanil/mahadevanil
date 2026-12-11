@@ -1,5 +1,5 @@
 """The snake that eats the contribution calendar, drawn as a night drive: an
-amber head with two headlamps throwing a beam of high-beam blue ahead of it,
+gold head with two headlamps throwing a beam of cobalt blue ahead of it,
 and a body that tapers and fades behind it like a light trail.
 
 Route. The snake turns only into weeks with contributions. It comes in from
@@ -175,16 +175,16 @@ def animate(c: Canvas, cells, cols: int, pitch: float, cell: float, top: float,
         '<g class="snake"><defs>'
         f'<path id="route" d="{tl["path"]}"/>'
         f'<linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="{num(nose)}" y1="0" x2="{num(reach)}" y2="0">'
-        f'<stop offset="0" stop-color="{t.iris}" stop-opacity="{.5 if dark else .38}"/>'
-        f'<stop offset="1" stop-color="{t.iris}" stop-opacity="0"/></linearGradient>'
-        f'<radialGradient id="glow"><stop offset="0" stop-color="{t.amber}" stop-opacity="{.55 if dark else .4}"/>'
-        f'<stop offset="1" stop-color="{t.amber}" stop-opacity="0"/></radialGradient></defs>'
+        f'<stop offset="0" stop-color="{t.primary}" stop-opacity="{.5 if dark else .38}"/>'
+        f'<stop offset="1" stop-color="{t.primary}" stop-opacity="0"/></linearGradient>'
+        f'<radialGradient id="glow"><stop offset="0" stop-color="{t.signal}" stop-opacity="{.55 if dark else .4}"/>'
+        f'<stop offset="1" stop-color="{t.signal}" stop-opacity="0"/></radialGradient></defs>'
     ]
     # the body, tail first so each bead overlaps the one behind it
     for k in range(BEADS, 0, -1):
         share = k / BEADS
         r = cell * (0.42 - 0.24 * share)
-        colour = t.tint(t.amber, 1 - 0.6 * share ** 1.5)
+        colour = t.tint(t.signal, 1 - 0.6 * share ** 1.5)
         parts.append(f'<circle r="{num(r)}" fill="{colour}"><animateMotion begin="{-(BEADS - k) * tl["lag"]:.3f}s" '
                      f'{motion}><mpath href="#route"/></animateMotion></circle>')
     # the head: a beam ahead, a glow around, two lamps; it turns with the road
@@ -195,7 +195,7 @@ def animate(c: Canvas, cells, cols: int, pitch: float, cell: float, top: float,
         f'fill="url(#beam)"/>'
         f'<circle r="{num(cell * 1.3)}" fill="url(#glow)"/>'
         f'<rect x="{num(-cell * 0.55)}" y="{num(-cell * 0.44)}" width="{num(cell * 1.02)}" '
-        f'height="{num(cell * 0.88)}" rx="{num(cell * 0.4)}" fill="{t.amber}"/>'
+        f'height="{num(cell * 0.88)}" rx="{num(cell * 0.4)}" fill="{t.signal}"/>'
         + "".join(f'<circle cx="{num(cell * 0.24)}" cy="{num(s * lamp_y)}" r="{num(cell * 0.1)}" fill="#fff"/>'
                   for s in (-1, 1))
         + "</g></g>")

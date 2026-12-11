@@ -65,7 +65,7 @@ def can_bus(c: Canvas, x, y, w, h, t: Theme) -> str:
     with the newest frames at the right, where the IDS reads them. Normal
     IDs repeat on fixed schedules. A DoS flood on 0x000 takes the bus, and
     spoofed frames crowd the RPM ID; the anomaly score under the lanes
-    crosses its threshold each time and the IDS lamp turns amber. At rest:
+    crosses its threshold each time and the IDS lamp turns gold. At rest:
     a flood in view, flagged."""
     loop, P = 9.0, BUS_LOOP
     lab, side = 40, 56
@@ -86,7 +86,7 @@ def can_bus(c: Canvas, x, y, w, h, t: Theme) -> str:
         ly = lane_y(i)
         c.text(x, ly + 2.4, ident, 6.8, t.muted, "mono")
         if what:
-            c.text(x + 22.5, ly + 2.4, what, 5.6, t.iris_text, "mono")
+            c.text(x + 22.5, ly + 2.4, what, 5.6, t.primary_text, "mono")
         c.line(x0, ly, x1, ly, t.rule, 0.6)
 
     # the score strip: anomaly score, threshold
@@ -108,7 +108,7 @@ def can_bus(c: Canvas, x, y, w, h, t: Theme) -> str:
     # everything that scrolls, twice over, so the loop has no seam
     c.add(f'<clipPath id="win"><rect x="{num(x0)}" y="{num(y)}" width="{num(win)}" height="{num(h)}"/></clipPath>'
           f'<g clip-path="url(#win)"><g class="scr">')
-    normal, flagged = t.tint(t.iris, 0.72 if dark else 0.62), t.amber
+    normal, flagged = t.tint(t.primary, 0.72 if dark else 0.62), t.signal
     marks = []
     for i, (_, _, every, phase) in enumerate(LANES):
         if not every:
@@ -123,8 +123,8 @@ def can_bus(c: Canvas, x, y, w, h, t: Theme) -> str:
         c.rect(x0 + u - sq / 2, lane_y(i) - sq / 2, sq, sq, colour, r=1.3)
     pts = [(u, score(u)) for u in range(0, 2 * P + 1, 3)]
     line = "".join(f"{'M' if k == 0 else 'L'}{num(x0 + u)} {num(base - v * tall)}" for k, (u, v) in enumerate(pts))
-    c.add(f'<path d="{line}V{num(base)}H{num(x0)}z" fill="{t.iris}" opacity="{.16 if dark else .1}"/>'
-          f'<path d="{line}" fill="none" stroke="{t.iris}" stroke-width="1.1" stroke-linejoin="round"/>')
+    c.add(f'<path d="{line}V{num(base)}H{num(x0)}z" fill="{t.primary}" opacity="{.16 if dark else .1}"/>'
+          f'<path d="{line}" fill="none" stroke="{t.primary}" stroke-width="1.1" stroke-linejoin="round"/>')
     hot, run = [], []
     for u, v in pts:
         if v >= th - 0.1:
@@ -136,27 +136,27 @@ def can_bus(c: Canvas, x, y, w, h, t: Theme) -> str:
         hot.append(run)
     for r in hot:
         d = "".join(f"{'M' if k == 0 else 'L'}{num(x0 + u)} {num(base - v * tall)}" for k, (u, v) in enumerate(r))
-        c.add(f'<path d="{d}" fill="none" stroke="{t.amber}" stroke-width="1.6" stroke-linejoin="round" '
+        c.add(f'<path d="{d}" fill="none" stroke="{t.signal}" stroke-width="1.6" stroke-linejoin="round" '
               f'stroke-linecap="round"/>')
     c.add("</g></g>")
-    c.add(f'<path d="M{num(x0)} {num(base - th * tall)}H{num(x1)}" stroke="{t.amber}" stroke-width=".8" '
+    c.add(f'<path d="M{num(x0)} {num(base - th * tall)}H{num(x1)}" stroke="{t.signal}" stroke-width=".8" '
           f'stroke-dasharray="2 2"/>')
 
     # where the IDS reads the bus: a soft glow at the newest edge
-    c.add(f'<linearGradient id="now" x1="0" x2="1"><stop offset="0" stop-color="{t.iris}" stop-opacity="0"/>'
-          f'<stop offset="1" stop-color="{t.iris}" stop-opacity="{.3 if dark else .2}"/></linearGradient>'
+    c.add(f'<linearGradient id="now" x1="0" x2="1"><stop offset="0" stop-color="{t.primary}" stop-opacity="0"/>'
+          f'<stop offset="1" stop-color="{t.primary}" stop-opacity="{.3 if dark else .2}"/></linearGradient>'
           f'<rect x="{num(x1 - 22)}" y="{num(y)}" width="22" height="{num(lanes_h)}" fill="url(#now)"/>')
-    c.line(x1 - .5, y - 1, x1 - .5, base, t.iris, 1.1)
+    c.line(x1 - .5, y - 1, x1 - .5, base, t.primary, 1.1)
 
     # the IDS: a lamp and a verdict
     px, ly = x1 + side / 2 + 2, y + lanes_h / 2 - 1
     c.text(px, y + 7, "IDS", 8.5, t.ink, "mono", anchor="middle")
-    glow = t.tint(t.amber, 0.35 if dark else 0.25)
+    glow = t.tint(t.signal, 0.35 if dark else 0.25)
     c.add(f'<circle cx="{num(px)}" cy="{num(ly)}" r="10" fill="none" stroke="{t.rule}"/>'
-          f'<circle cx="{num(px)}" cy="{num(ly)}" r="6" fill="{t.iris}"/>'
+          f'<circle cx="{num(px)}" cy="{num(ly)}" r="6" fill="{t.primary}"/>'
           f'<g class="al"><circle cx="{num(px)}" cy="{num(ly)}" r="10" fill="{glow}"/>'
-          f'<circle cx="{num(px)}" cy="{num(ly)}" r="6" fill="{t.amber}"/></g>'
-          f'<circle class="ring motion" cx="{num(px)}" cy="{num(ly)}" r="10" fill="none" stroke="{t.amber}" '
+          f'<circle cx="{num(px)}" cy="{num(ly)}" r="6" fill="{t.signal}"/></g>'
+          f'<circle class="ring motion" cx="{num(px)}" cy="{num(ly)}" r="10" fill="none" stroke="{t.signal}" '
           f'stroke-width="1.4" opacity="0"/>')
     say = [("normal", "s0", t.muted, 0), ("DoS", "s1", t.ink, 1), ("spoof", "s2", t.ink, 0)]
     for word, cls, colour, shown in say:
@@ -193,7 +193,7 @@ FLAG = 0   # the cell the model flags
 
 def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
     """UroLogic: a reticle finds each cell on the slide and boxes it, one
-    flagged in amber; the image goes to a phone that runs the model with
+    flagged in gold; the image goes to a phone that runs the model with
     no connection; a Paris System report fills in, field by field, with the
     diagnosis last. At rest: every cell boxed and the report complete."""
     loop = 8.0
@@ -206,17 +206,20 @@ def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
     dark = t.name == "dark"
     css = []
 
-    # slide: cells with a pale membrane and a darker nucleus, each found and boxed
+    # slide: cells with a pale membrane and a darker nucleus, each found and boxed.
+    # Nuclei take the stain's blue; the flagged cell's is gold and larger, as an
+    # atypical cell's nucleus fills more of the cell.
     c.add(f'<rect x="{num(x + .5)}" y="{num(y + .5)}" width="{num(s - 1)}" height="{num(s - 1)}" rx="6" '
           f'fill="{t.page}" stroke="{t.rule}"/>')
     hop = 0.42
     for i, (fx, fy, fr) in enumerate(CELLS):
         cx, cy, r = x + fx * s, y + fy * s, fr * s
-        c.add(f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" fill="{t.tint(t.iris, 0.18)}" '
-              f'stroke="{t.tint(t.iris, 0.6)}"/><circle cx="{num(cx + r * .15)}" cy="{num(cy - r * .1)}" '
-              f'r="{num(r * .42)}" fill="{t.tint(t.amber, 0.85)}"/>')
+        nucleus, share = (t.signal, .52) if i == FLAG else (t.tint(t.primary, 0.8), .42)
+        c.add(f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" fill="{t.tint(t.primary, 0.18)}" '
+              f'stroke="{t.tint(t.primary, 0.6)}"/><circle cx="{num(cx + r * .15)}" cy="{num(cy - r * .1)}" '
+              f'r="{num(r * share)}" fill="{nucleus}"/>')
         b = r + 2.2
-        colour = t.amber if i == FLAG else t.iris
+        colour = t.signal if i == FLAG else t.primary
         c.add(f'<rect class="bx{i}" x="{num(cx - b)}" y="{num(cy - b)}" width="{num(2 * b)}" height="{num(2 * b)}" '
               f'rx="2" fill="none" stroke="{colour}" stroke-width="{1.4 if i == FLAG else 1}"/>')
         at = 0.25 + i * hop + 0.3
@@ -246,7 +249,7 @@ def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
     px = x + s + gap
     _arrow(c, x + s + 4, px - 3, mid, t)
     travel = lambda cls, a, b, start: (
-        f'<circle class="{cls} motion" cx="{num(a)}" cy="{num(mid)}" r="2.6" fill="{t.amber}" opacity="0"/>',
+        f'<circle class="{cls} motion" cx="{num(a)}" cy="{num(mid)}" r="2.6" fill="{t.signal}" opacity="0"/>',
         f".{cls}{{animation:{cls} {num(loop)}s ease-in-out infinite}}"
         f"@keyframes {cls}{{0%,{pc(start)}{{opacity:0;transform:translateX(0)}}{pc(start + 0.08)}{{opacity:1}}"
         f"{pc(start + 0.55)}{{opacity:1;transform:translateX({num(b - a)}px)}}"
@@ -255,21 +258,21 @@ def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
     c.add(dot)
     css.append(rule)
     c.add(f'<rect x="{num(px + .5)}" y="{num(y + .5)}" width="{pw - 1}" height="{num(s - 1)}" rx="6" '
-          f'fill="{t.page}" stroke="{t.iris}" stroke-width="1.4"/>'
-          f'<rect x="{num(px + pw / 2 - 4)}" y="{num(y + 4)}" width="8" height="2" rx="1" fill="{t.iris}"/>')
+          f'fill="{t.page}" stroke="{t.primary}" stroke-width="1.4"/>'
+          f'<rect x="{num(px + pw / 2 - 4)}" y="{num(y + 4)}" width="8" height="2" rx="1" fill="{t.primary}"/>')
     # no connection: a crossed-out signal in the status bar
     sx, sy = px + pw / 2, y + 14
     c.add(f'<path d="M{num(sx - 4)} {num(sy)}a5.6 5.6 0 0 1 8 0M{num(sx - 2.2)} {num(sy + 2)}a3 3 0 0 1 4.4 0" '
           f'fill="none" stroke="{t.muted}" stroke-width="1" stroke-linecap="round"/>'
           f'<circle cx="{num(sx)}" cy="{num(sy + 3.8)}" r=".9" fill="{t.muted}"/>'
-          f'<path d="M{num(sx - 4.5)} {num(sy - 3)}l9 8.5" stroke="{t.amber}" stroke-width="1.1" stroke-linecap="round"/>')
+          f'<path d="M{num(sx - 4.5)} {num(sy - 3)}l9 8.5" stroke="{t.signal}" stroke-width="1.1" stroke-linecap="round"/>')
     chip = 14
     cx0 = px + (pw - chip) / 2
-    c.add(f'<rect x="{num(cx0)}" y="{num(mid - chip / 2)}" width="{chip}" height="{chip}" rx="3" fill="{t.iris}"/>'
+    c.add(f'<rect x="{num(cx0)}" y="{num(mid - chip / 2)}" width="{chip}" height="{chip}" rx="3" fill="{t.primary}"/>'
           f'<path d="M{num(cx0 + 4)} {num(mid)}h6M{num(cx0 + 7)} {num(mid - 3)}v6" stroke="{t.page}" '
           f'stroke-width="1.3" stroke-linecap="round"/>'
           f'<circle class="spin motion" cx="{num(px + pw / 2)}" cy="{num(mid)}" r="11" fill="none" '
-          f'stroke="{t.amber}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="17 52" opacity="0"/>')
+          f'stroke="{t.signal}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="17 52" opacity="0"/>')
     think = end + 0.7
     css.append(f".spin{{transform-box:fill-box;transform-origin:center;"
                f"animation:spin .8s linear infinite,think {num(loop)}s linear infinite}}"
@@ -298,9 +301,9 @@ def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
         bx = rx + 7 + label_w
         bw = rw - 24 - label_w
         c.rect(bx, fy - 2, bw, 4, t.empty, r=2)
-        c.rect(bx, fy - 2, bw * (0.55 + 0.09 * ((i * 3) % 5)), 4, t.amber if last else t.iris, r=2,
+        c.rect(bx, fy - 2, bw * (0.55 + 0.09 * ((i * 3) % 5)), 4, t.signal if last else t.primary, r=2,
                extra=f' class="f{i}"')
-        tick = t.amber if last else t.iris
+        tick = t.signal if last else t.primary
         c.add(f'<path class="k{i}" d="M{num(bx + bw + 4)} {num(fy)}l2 2l3.6 -4" fill="none" stroke="{tick}" '
               f'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>')
         a = write + i * 0.28
@@ -350,14 +353,14 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
     pitch = (bottom - top - head - 4) / len(CODE)
     gutter = 13
     room = cw - gutter - 10
-    hl = t.tint(t.iris, 0.3 if dark else 0.2)
+    hl = t.tint(t.primary, 0.3 if dark else 0.2)
     lit = {k: i for i, (_, lines, _) in enumerate(TIERS) for k in lines}
     for k, line in enumerate(CODE):
         ly = top + head + 3 + k * pitch
         if k in lit:   # in context: tinted, with a bar at the edge
             c.add(f'<g class="l{lit[k]}">')
             c.rect(x + 3, ly, cw - 6, pitch - .8, hl, r=1.5)
-            c.rect(x + 3, ly, 1.6, pitch - .8, t.iris, r=.8)
+            c.rect(x + 3, ly, 1.6, pitch - .8, t.primary, r=.8)
             c.add("</g>")
         c.text(x + gutter - 3, ly + pitch / 2 + 2, str(k + 1), 5, t.mark, "mono", anchor="end")
         if line is None:
@@ -365,13 +368,13 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
         indent, share = line
         bx = x + gutter + 2 + indent * 7
         bw = (room - indent * 7) * share
-        colour = t.amber if k == BUG else t.tint(t.ink, 0.42) if indent == 0 else t.tint(t.ink, 0.24)
+        colour = t.signal if k == BUG else t.tint(t.ink, 0.42) if indent == 0 else t.tint(t.ink, 0.24)
         c.rect(bx, ly + pitch / 2 - 1.4, bw, 2.8, colour, r=1.4)
         if k == BUG:
             wy = ly + pitch / 2 + 3.2
             zig = "".join(f"l2 {num(1.4 if j % 2 == 0 else -1.4)}" for j in range(int(bw / 2)))
-            c.add(f'<path d="M{num(bx)} {num(wy)}{zig}" fill="none" stroke="{t.amber}" stroke-width=".8"/>'
-                  f'<circle cx="{num(x + 4.5)}" cy="{num(ly + pitch / 2)}" r="1.6" fill="{t.amber}"/>')
+            c.add(f'<path d="M{num(bx)} {num(wy)}{zig}" fill="none" stroke="{t.signal}" stroke-width=".8"/>'
+                  f'<circle cx="{num(x + 4.5)}" cy="{num(ly + pitch / 2)}" r="1.6" fill="{t.signal}"/>')
     for i in range(steps - 1):
         a = i * S
         css.append(f".l{i}{{animation:l{i} {num(loop)}s ease-out infinite}}"
@@ -382,7 +385,7 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
     fx = x + cw + 7
     for j in range(2):
         fy = top + 6 + j * 15
-        c.add(f'<g class="c3"><path d="M{num(fx + j * 4)} {num(fy)}h8l4 4v8h-12z" fill="{hl}" stroke="{t.iris}" '
+        c.add(f'<g class="c3"><path d="M{num(fx + j * 4)} {num(fy)}h8l4 4v8h-12z" fill="{hl}" stroke="{t.primary}" '
               f'stroke-width=".9" stroke-dasharray="2 1.5" stroke-linejoin="round"/></g>')
     a3 = 3 * S
     css.append(f".c3{{animation:c3 {num(loop)}s ease-out infinite}}"
@@ -395,9 +398,9 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
         planned = i in PLANNED
         c.add(f'<g class="n{i}"{"" if i == steps - 1 else " opacity=\"0\""}>'
               f'<rect x="{num(x + cw - pill_w - 4)}" y="{num(top + 2.5)}" width="{pill_w}" height="7" rx="3.5" '
-              f'fill="{t.iris if not planned else t.page}" stroke="{t.iris}" stroke-width=".8"'
+              f'fill="{t.primary if not planned else t.page}" stroke="{t.primary}" stroke-width=".8"'
               f'{" stroke-dasharray=\"2 1.2\"" if planned else ""}/>')
-        c.text(x + cw - 4 - pill_w / 2, top + 8.3, name, 5.8, t.page if not planned else t.iris_text, "mono",
+        c.text(x + cw - 4 - pill_w / 2, top + 8.3, name, 5.8, t.page if not planned else t.primary_text, "mono",
                anchor="middle")
         c.add("</g>")
         a, b = i * S, (i + 1) * S
@@ -413,15 +416,15 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
     tr = 10
     tx = x + w - tr - 2
     llm_x = lx + (tx - tr - lx - lw) * 0.38
-    _box(c, llm_x, cy - lh / 2, lw, lh, "LLM", t.iris, t)
+    _box(c, llm_x, cy - lh / 2, lw, lh, "LLM", t.primary, t)
     c.add(f'<rect class="th motion" x="{num(llm_x - 3)}" y="{num(cy - lh / 2 - 3)}" width="{lw + 6}" '
-          f'height="{lh + 6}" rx="8" fill="none" stroke="{t.iris}" stroke-width="1.2" opacity="0"/>')
+          f'height="{lh + 6}" rx="8" fill="none" stroke="{t.primary}" stroke-width="1.2" opacity="0"/>')
     _arrow(c, x + cw + 3, llm_x - 3, cy, t)
     _arrow(c, llm_x + lw + 3, tx - tr - 4, cy, t)
     c.add(f'<circle cx="{num(tx)}" cy="{num(cy)}" r="{tr}" fill="{t.page}" stroke="{t.rule}" stroke-width="1.3"/>')
-    c.add(f'<path class="no" opacity="0" d="M{num(tx - 4)} {num(cy - 4)}l8 8m0 -8l-8 8" stroke="{t.amber}" '
+    c.add(f'<path class="no" opacity="0" d="M{num(tx - 4)} {num(cy - 4)}l8 8m0 -8l-8 8" stroke="{t.signal}" '
           f'stroke-width="2" stroke-linecap="round"/>')
-    c.add(f'<path class="ok" d="M{num(tx - 5)} {num(cy)}l3.6 3.6l6.8 -7.2" fill="none" stroke="{t.iris}" '
+    c.add(f'<path class="ok" d="M{num(tx - 5)} {num(cy)}l3.6 3.6l6.8 -7.2" fill="none" stroke="{t.primary}" '
           f'stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>')
     c.text(tx, cy + tr + 9, "tests", 7.5, t.muted, anchor="middle")
 
@@ -432,7 +435,7 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
         x_from, x_to = x + cw + 2, llm_x - pw_ - 4
         dashed = ' stroke-dasharray="2 1.2"' if i in PLANNED else ""
         c.add(f'<rect class="p{i} motion" x="{num(x_from)}" y="{num(cy - 3)}" width="{num(pw_)}" height="6" rx="2" '
-              f'fill="{t.amber}" stroke="{t.amber}" stroke-width=".6"{dashed} opacity="0"/>')
+              f'fill="{t.signal}" stroke="{t.signal}" stroke-width=".6"{dashed} opacity="0"/>')
         a = send(i)
         css.append(f".p{i}{{animation:p{i} {num(loop)}s ease-in-out infinite}}"
                    f"@keyframes p{i}{{0%,{pc(a)}{{opacity:0;transform:translateX(0)}}{pc(a + 0.1)}{{opacity:1}}"
@@ -456,10 +459,10 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
     for i, (_, _, share) in enumerate(TIERS):
         a, b = mx0 + (mx1 - mx0) * prev, mx0 + (mx1 - mx0) * share
         if i in PLANNED:   # size not measured yet: an open, dashed run
-            c.add(f'<path class="m{i}" d="M{num(a + 1)} {num(my + 2)}H{num(b - 1)}" stroke="{t.amber}" '
+            c.add(f'<path class="m{i}" d="M{num(a + 1)} {num(my + 2)}H{num(b - 1)}" stroke="{t.signal}" '
                   f'stroke-width="2.4" stroke-dasharray="2.5 2"/>')
         else:
-            c.rect(a, my, b - a - (0.8 if i < steps - 1 else 0), 4, t.amber if i == 0 else t.tint(t.amber, 1 - .14 * i),
+            c.rect(a, my, b - a - (0.8 if i < steps - 1 else 0), 4, t.signal if i == 0 else t.tint(t.signal, 1 - .14 * i),
                    r=2, extra=f' class="m{i}"')
         prev = share
         s0 = send(i) + 0.75
@@ -480,7 +483,7 @@ def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
     css = []
     for i in range(n):
         fx = x + gap + i * (fw + gap)
-        col = t.iris if i % 2 == 0 else t.amber
+        col = t.primary if i % 2 == 0 else t.signal
         start = i * 9
         c.add(f'<g class="d{i}"><path d="M{num(fx)} {num(fy + 4)}v{num(fh - 4)}h{fw}v{num(-(fh - 8))}'
               f'h{num(-(fw - 16))}l-4 -4z" fill="{t.tint(col, 0.22)}" stroke="{col}" stroke-width="1.3" '
@@ -503,8 +506,8 @@ def band(c: Canvas, x, y, w, kind: str | None, t: Theme, h: float = ART_H,
     out in a box `scale` times smaller and scaled up, so a featured card gets
     the same picture, larger, rather than the same marks spread thinner."""
     dark = t.name == "dark"
-    fill = t.tint(t.iris, 0.10 if dark else 0.06)
-    dot = t.tint(t.iris, 0.2 if dark else 0.16)
+    fill = t.tint(t.primary, 0.10 if dark else 0.06)
+    dot = t.tint(t.primary, 0.2 if dark else 0.16)
     c.add(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" rx="12" fill="{fill}"/>'
           f'<pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse" x="{num(x + 6)}" y="{num(y + 6)}">'
           f'<circle cx="0" cy="0" r=".9" fill="{dot}"/><circle cx="12" cy="0" r=".9" fill="{dot}"/>'

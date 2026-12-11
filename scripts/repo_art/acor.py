@@ -89,8 +89,8 @@ def _travel(cls: str, dx: float, dy: float, a: float, b: float) -> str:
 
 
 def _mark(c: Canvas, cx: float, cy: float, kind, t: Theme, cls: str = "") -> None:
-    """A result badge: tick (pass, iris), cross (fail, turmeric) or dash (not run)."""
-    col = {True: t.iris, False: t.turmeric, None: t.muted}[kind]
+    """A result badge: tick (pass, cobalt), cross (fail, gold) or dash (not run)."""
+    col = {True: t.primary, False: t.signal, None: t.muted}[kind]
     if kind is True:
         glyph = f'<path d="M{num(cx - 4.5)} {num(cy + .2)}l3.2 3.3l6 -6.6" fill="none"'
     elif kind is False:
@@ -144,21 +144,21 @@ def hero(size: str, t: Theme) -> str:
         planned = tok is None
         ink = t.ink if tried else t.muted
         if k == 0:
-            c.add(f'<path d="M0 {num(ry + 2)}l8 5l-8 5z" fill="{t.turmeric}"/>')
+            c.add(f'<path d="M0 {num(ry + 2)}l8 5l-8 5z" fill="{t.signal}"/>')
         if name != "WF":
-            c.text(bx, ry + 11, name, 12, t.turmeric if k == 0 else ink, "mono")
+            c.text(bx, ry + 11, name, 12, t.signal if k == 0 else ink, "mono")
         c.text(bx + (0 if name == "WF" else 28), ry + 11, desc, 11.5, ink)
         c.text(area - 4, ry + 11, "planned" if planned else f"{tok:,} tokens", 10.5, t.muted,
                "text" if planned else "mono", anchor="end")
         by = ry + 18
         if planned:
-            # size unknown: a dashed outline, lit in iris once the cascade reaches it
+            # size unknown: a dashed outline, lit in cobalt once the cascade reaches it
             w = max_bar * 0.62
             c.add(f'<rect x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" height="{bar_h - 1}" '
                   f'rx="3" fill="none" stroke="{t.rule}" stroke-dasharray="4 3"/>')
             if tried:
                 c.add(f'<rect class="h{k}" x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" '
-                      f'height="{bar_h - 1}" rx="3" fill="{t.tint(t.iris, .22)}" stroke="{t.iris}" '
+                      f'height="{bar_h - 1}" rx="3" fill="{t.tint(t.primary, .22)}" stroke="{t.primary}" '
                       f'stroke-width="1.4" stroke-dasharray="4 3"/>')
                 css.append(_show(f"h{k}", [(k * S, END)]))
                 _mark(c, bx + w + 15, by + bar_h / 2, all(HERO_STEPS[k]), t, f"m{k}")
@@ -171,8 +171,8 @@ def hero(size: str, t: Theme) -> str:
             c.add(f'<rect x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" height="{bar_h - 1}" '
                   f'rx="3" fill="none" stroke="{t.rule}" stroke-dasharray="4 3"/>')
             continue
-        c.rect(bx, by, w, bar_h, t.tint(t.iris, 0.28), r=3)
-        c.rect(bx, by, w, bar_h, t.iris, r=3, extra=f' class="h{k}"')
+        c.rect(bx, by, w, bar_h, t.tint(t.primary, 0.28), r=3)
+        c.rect(bx, by, w, bar_h, t.primary, r=3, extra=f' class="h{k}"')
         css.append(_show(f"h{k}", [(k * S, END)]))   # stays lit: later prompts include it
         _code_lines(c, bx, by - 1, w, t)
         # the verdict stays next to the tier once its patch has been tested
@@ -181,7 +181,7 @@ def hero(size: str, t: Theme) -> str:
         enters.append((bx + w, by + bar_h / 2))
     tiers_bottom = top + (len(HERO_TIERS) + 1) * row + 8
     c.text(12, tiers_bottom + 4, "the router's start tier, chosen before the first LLM call", 10.5, t.muted)
-    c.add(f'<path d="M0 {num(tiers_bottom - 4.5)}l7 4.5l-7 4.5z" fill="{t.turmeric}"/>')
+    c.add(f'<path d="M0 {num(tiers_bottom - 4.5)}l7 4.5l-7 4.5z" fill="{t.signal}"/>')
     tiers_bottom += 10
 
     # -- the LLM and the tests: to the right on wide, below on mid and narrow ------------
@@ -198,7 +198,7 @@ def hero(size: str, t: Theme) -> str:
         tw, th = W - tx, 92
         ty = tiers_bottom + 26
         lx, ly = 0, ty + (th - lh) / 2
-    node(c, lx, ly, lw, lh, "LLM", "Qwen2.5-Coder-7B", t, stroke=t.iris, sub_px=10.5)
+    node(c, lx, ly, lw, lh, "LLM", "Qwen2.5-Coder-7B", t, stroke=t.primary, sub_px=10.5)
     c.add(f'<rect x="{num(tx + .5)}" y="{num(ty + .5)}" width="{num(tw - 1)}" height="{th - 1}" rx="10" '
           f'fill="none" stroke="{t.rule}" stroke-width="1.3"/>')
     c.text(tx + 14, ty + 22, "Tests", 13, t.ink, "bold")
@@ -220,10 +220,10 @@ def hero(size: str, t: Theme) -> str:
         # failures go back to the tiers
         fy = ty + th / 2
         c.add(f'<path class="flow" d="M{num(tx - 4)} {num(fy)}H{num(area + 8)}" fill="none" '
-              f'stroke="{t.turmeric}" stroke-width="1.4" stroke-dasharray="4 4"/>'
-              f'<path d="M{num(area + 2)} {num(fy)}l7 -4.5v9z" fill="{t.turmeric}"/>')
-        c.text((tx + area) / 2, fy + 17, "fail:", 10.5, t.turmeric, anchor="middle")
-        c.text((tx + area) / 2, fy + 31, "next tier", 10.5, t.turmeric, anchor="middle")
+              f'stroke="{t.signal}" stroke-width="1.4" stroke-dasharray="4 4"/>'
+              f'<path d="M{num(area + 2)} {num(fy)}l7 -4.5v9z" fill="{t.signal}"/>')
+        c.text((tx + area) / 2, fy + 17, "fail:", 10.5, t.signal, anchor="middle")
+        c.text((tx + area) / 2, fy + 31, "next tier", 10.5, t.signal, anchor="middle")
         scene_bottom = max(tiers_bottom, ty + th)
     else:
         arrow(c, lx + lw + 6, ly + lh / 2, tx - 6, ly + lh / 2, t)
@@ -232,7 +232,7 @@ def hero(size: str, t: Theme) -> str:
 
     # the LLM pulses when each prompt arrives
     c.add(f'<rect class="lp motion" x="{num(lx - 5)}" y="{num(ly - 5)}" width="{lw + 10}" height="{lh + 10}" '
-          f'rx="14" fill="none" stroke="{t.iris}" stroke-width="2"/>')
+          f'rx="14" fill="none" stroke="{t.primary}" stroke-width="2"/>')
     pulse = "".join(f"{k * S + .30 * S:.2f}%{{opacity:0;transform:scale(.94)}}"
                     f"{k * S + .33 * S:.2f}%{{opacity:1}}{k * S + .44 * S:.2f}%{{opacity:0;transform:scale(1.18)}}"
                     for k in range(steps))
@@ -241,14 +241,14 @@ def hero(size: str, t: Theme) -> str:
     # a prompt travels from the tier to the LLM, then a patch from the LLM to the tests
     for k, (ex, ey) in enumerate(enters):
         c.add(f'<g class="p{k} motion" opacity="0"><rect x="{num(ex + 4)}" y="{num(ey - 6)}" width="22" height="12" '
-              f'rx="3" fill="{t.iris}"/><path d="M{num(ex + 8)} {num(ey - 2)}h10M{num(ex + 8)} {num(ey + 2)}h7" '
+              f'rx="3" fill="{t.primary}"/><path d="M{num(ex + 8)} {num(ey - 2)}h10M{num(ex + 8)} {num(ey + 2)}h7" '
               f'stroke="{t.page}" stroke-width="1.3" stroke-linecap="round"/></g>')
         css.append(_travel(f"p{k}", llm_in[0] - (ex + 15), llm_in[1] - ey, k * S + .06 * S, k * S + .30 * S))
         px, py = llm_out
         c.add(f'<g class="q{k} motion" opacity="0"><rect x="{num(px - 6)}" y="{num(py - 8)}" width="12" height="16" '
-              f'rx="2" fill="{t.page}" stroke="{t.iris}" stroke-width="1.3"/>'
+              f'rx="2" fill="{t.page}" stroke="{t.primary}" stroke-width="1.3"/>'
               f'<path d="M{num(px - 3)} {num(py - 4)}h6M{num(px - 3)} {num(py)}h4M{num(px - 3)} {num(py + 4)}h5" '
-              f'stroke="{t.iris}" stroke-width="1.2"/></g>')
+              f'stroke="{t.primary}" stroke-width="1.2"/></g>')
         css.append(_travel(f"q{k}", tests_in[0] - px, tests_in[1] - py, k * S + .40 * S, k * S + .56 * S))
 
     # -- caption: what is happening at each step ----------------------------------------
@@ -257,7 +257,7 @@ def hero(size: str, t: Theme) -> str:
     lines = [wrap_text(text, W - 34, lambda s: measure(s, cap_px)) for text in HERO_CAPTIONS]
     for k, cap in enumerate(lines):
         cls = f"c{k}" + ("" if k == final else " motion")
-        badge = t.iris if all(HERO_STEPS[k]) else t.turmeric
+        badge = t.primary if all(HERO_STEPS[k]) else t.signal
         c.add(f'<g class="{cls}"><circle cx="11" cy="{num(cap_y - 4.5)}" r="11" fill="{badge}"/>')
         c.text(11, cap_y, str(k + 1), 11.5, t.page, "bold", anchor="middle")
         for i, line in enumerate(cap):
@@ -274,7 +274,7 @@ def hero(size: str, t: Theme) -> str:
     c.rect(0, my, mw, 10, t.empty, r=5)
     cum = [sum(sizes[:k + 1]) for k in range(steps)]   # C3 adds nothing measured
     fill = mw * cum[-1] / WHOLE_FILE
-    c.rect(0, my, fill, 10, t.iris, r=5, extra=' class="cost"')
+    c.rect(0, my, fill, 10, t.primary, r=5, extra=' class="cost"')
     keys = "".join(f"{k * S + .08 * S:.2f}%{{transform:scaleX({(cum[k - 1] if k else 0) / cum[-1]:.3f})}}"
                    f"{k * S + .22 * S:.2f}%{{transform:scaleX({cum[k] / cum[-1]:.3f})}}" for k in range(steps))
     css.append(f".cost{{transform-box:fill-box;transform-origin:left center;animation:cost {LOOP}s ease-in-out infinite}}"
@@ -371,12 +371,12 @@ def arch(size: str, t: Theme) -> str:
         frames = "".join(f"{j * slot:.1f}%{{opacity:0}}{j * slot + 1:.1f}%,{(j + 1) * slot - 1:.1f}%{{opacity:1}}"
                          f"{(j + 1) * slot:.1f}%{{opacity:0}}" for j in visits)
         c.add(f'<rect class="n{i} motion" x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" rx="10" '
-              f'fill="{t.tint(t.iris, 0.14)}" opacity="0"/>')
+              f'fill="{t.tint(t.primary, 0.14)}" opacity="0"/>')
         css.append(f".n{i}{{animation:n{i} {ARCH_LOOP}s linear infinite}}@keyframes n{i}{{0%{{opacity:0}}{frames}"
                    f"100%{{opacity:0}}}}")
-        stroke = t.turmeric if title == "DCRR" else (t.iris if title == "PVF" else None)
+        stroke = t.signal if title == "DCRR" else (t.primary if title == "PVF" else None)
         node(c, x, y, w, h, title, sub, t, stroke=stroke)
-        c.add(f'<circle cx="{num(x + 15)}" cy="{num(y + 15)}" r="9" fill="{stroke or t.iris}"/>')
+        c.add(f'<circle cx="{num(x + 15)}" cy="{num(y + 15)}" r="9" fill="{stroke or t.primary}"/>')
         c.text(x + 15, y + 18.6, str(i + 1), 10, "#ffffff", "bold", anchor="middle")
     for (x1, y1, w1, h1), (x2, y2, w2, h2) in zip(boxes, boxes[1:]):
         if size == "wide":
@@ -389,16 +389,16 @@ def arch(size: str, t: Theme) -> str:
     if size == "wide":
         ly = py + ph + 26
         c.add(f'<path class="flow" d="M{num(px + pw / 2)} {num(py + ph + 3)}V{num(ly)}H{num(tx + tw / 2)}'
-              f'V{num(ty + th + 9)}" fill="none" stroke="{t.turmeric}" stroke-width="1.5" stroke-dasharray="4 4"/>'
-              f'<path d="M{num(tx + tw / 2)} {num(ty + th + 3)}l-4.5 7h9z" fill="{t.turmeric}"/>')
-        c.text((px + tx + tw) / 2 + pw / 4 - tw / 4, ly - 6, "fail: next tier", 11, t.turmeric, anchor="middle")
+              f'V{num(ty + th + 9)}" fill="none" stroke="{t.signal}" stroke-width="1.5" stroke-dasharray="4 4"/>'
+              f'<path d="M{num(tx + tw / 2)} {num(ty + th + 3)}l-4.5 7h9z" fill="{t.signal}"/>')
+        c.text((px + tx + tw) / 2 + pw / 4 - tw / 4, ly - 6, "fail: next tier", 11, t.signal, anchor="middle")
         c.height = ly + 4
     else:
         lx = W - 14
         c.add(f'<path class="flow" d="M{num(px + pw + 3)} {num(py + ph / 2)}H{num(lx)}V{num(ty + th / 2)}'
-              f'H{num(tx + tw + 9)}" fill="none" stroke="{t.turmeric}" stroke-width="1.5" stroke-dasharray="4 4"/>'
-              f'<path d="M{num(tx + tw + 3)} {num(ty + th / 2)}l7 -4.5v9z" fill="{t.turmeric}"/>')
-        c.text(lx - 4, (py + ty + th) / 2 + 4, "fail", 11, t.turmeric, anchor="end")
+              f'H{num(tx + tw + 9)}" fill="none" stroke="{t.signal}" stroke-width="1.5" stroke-dasharray="4 4"/>'
+              f'<path d="M{num(tx + tw + 3)} {num(ty + th / 2)}l7 -4.5v9z" fill="{t.signal}"/>')
+        c.text(lx - 4, (py + ty + th) / 2 + 4, "fail", 11, t.signal, anchor="end")
         c.height = py + ph + 2
     motion(c, "".join(css))
     return c.render(ARCH_ALT)
@@ -436,7 +436,7 @@ def hbars(c: Canvas, y: float, rows: list, t: Theme, log: bool, ticks: list,
             c.text(0, y + 15, label, 12, t.ink)
             by = y + 5
         bl = max(pos(v), 3)
-        col = (colours or [t.iris] * len(rows))[i]
+        col = (colours or [t.primary] * len(rows))[i]
         c.rect(lw, by, bl, 13, col, r=3, extra=f' class="grow g{i}"')
         c.text(lw + bl + 6, by + 11, fmt(v), 11.5, t.ink, "mono")
         y += row_h
@@ -477,7 +477,7 @@ SAVINGS_ALT = ("Pilot: tokens needed to reach the same 7 plausible fixes. Starti
 def savings(size: str, t: Theme) -> str:
     c = Canvas(WIDTHS[size])
     c.text(0, 12, "Tokens to reach the same 7 plausible fixes", 11, t.muted)
-    colours = [t.iris] + [t.tint(t.iris, 0.45)] * 3
+    colours = [t.primary] + [t.tint(t.primary, 0.45)] * 3
     y = hbars(c, 30, SAVINGS, t, log=False, ticks=[0, 40000, 80000, 120000],
               fmt=lambda v: f"{v:,}" if v < 40000 or v % 40000 else _short(v), colours=colours)
     for line in wrap_text("The top bar is what a perfect router would pay: the target for DCRR. " + PILOT_NOTE,
@@ -518,7 +518,7 @@ def pilot(size: str, t: Theme) -> str:
 def _fixes(c: Canvas, x, y, w, h, t: Theme) -> None:
     c.text(x, y + 12, "Bugs fixed, of 20", 12, t.ink, "bold")
     lx = x + w
-    for label, col in (("correct", t.iris), ("plausible", t.turmeric)):
+    for label, col in (("correct", t.primary), ("plausible", t.signal)):
         lx -= measure(label, 11) + 8
         c.text(lx, y + 12, label, 11, t.muted)
         lx -= 12
@@ -536,7 +536,7 @@ def _fixes(c: Canvas, x, y, w, h, t: Theme) -> None:
         c.text(x, ty + 3.5, str(tick), 10, t.muted, "mono")
     for i, (name, plaus, corr, _) in enumerate(PILOT):
         gx = x + 18 + i * (grp - 18 / len(PILOT)) + grp / 2 - bw - 1
-        for j, (v, col) in enumerate(((plaus, t.turmeric), (corr, t.iris))):
+        for j, (v, col) in enumerate(((plaus, t.signal), (corr, t.primary))):
             bx = gx + j * (bw + 2)
             bh = v * scale
             c.rect(bx, base - bh, bw, bh, col, r=3, extra=f' class="vg" style="animation-delay:{(i * 2 + j) * .06:.2f}s"')
@@ -560,7 +560,7 @@ def _per_fix(c: Canvas, x, y, w, h, t: Theme) -> None:
     for i, (name, _, _, per) in enumerate(PILOT):
         cx = x + 26 + i * grp + grp / 2
         bh = per * scale
-        c.rect(cx - bw / 2, base - bh, bw, bh, t.iris, r=3, extra=f' class="vg" style="animation-delay:{i * .1:.1f}s"')
+        c.rect(cx - bw / 2, base - bh, bw, bh, t.primary, r=3, extra=f' class="vg" style="animation-delay:{i * .1:.1f}s"')
         c.text(cx, base - bh - 4, f"{per:,}", 10.5, t.ink, "mono", anchor="middle")
         c.text(cx, base + 14, name, 11, t.ink, anchor="middle")
 

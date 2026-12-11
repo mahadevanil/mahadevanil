@@ -79,7 +79,7 @@ def alt(ctx: Context) -> str:
 
 def colours(t: Theme, share: list[tuple[str, float]]) -> list[str]:
     """The two accents in fixed order, then lighter tints; 'Other' is grey."""
-    base = [t.iris, t.amber, t.tint(t.iris, 0.55), t.tint(t.amber, 0.55), t.tint(t.iris, 0.3)]
+    base = [t.primary, t.signal, t.tint(t.primary, 0.55), t.tint(t.signal, 0.55), t.tint(t.primary, 0.3)]
     out = [base[i % len(base)] for i in range(len(share))]
     if share and share[-1][0] == "Other":
         out[-1] = t.mark

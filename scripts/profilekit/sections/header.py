@@ -41,10 +41,10 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     kicker = p["title"]
     if measure(kicker, kick_px, "mono", 0.02) > W:
         kicker = kicker.split(" · ")[0]
-    c.text(0, 15, kicker, kick_px, t.iris_text, "mono", tracking=0.02, extra=' class="fd"')
+    c.text(0, 15, kicker, kick_px, t.primary_text, "mono", tracking=0.02, extra=' class="fd"')
 
     # Name: as large as fits. On load it is wiped in left to right behind an
-    # amber caret, like a display booting; at rest it is simply there.
+    # gold caret, like a display booting; at rest it is simply there.
     name_px = NAME_PX[size]
     while measure(p["name"], name_px, "display", -0.025) > W and name_px > 20:
         name_px -= 1
@@ -58,7 +58,7 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     c.text(nx, y, p["name"], name_px, t.ink, "display", tracking=-0.025)
     c.add("</g>")
     c.add(f'<rect class="caret motion" x="-10" y="{num(top + 2)}" width="{num(max(4, name_px * 0.06))}" '
-          f'height="{num(cap + 8)}" rx="1.5" fill="{t.amber}" opacity="0"/>')
+          f'height="{num(cap + 8)}" rx="1.5" fill="{t.signal}" opacity="0"/>')
     css.append(f".nw{{transform-box:fill-box;transform-origin:left center;"
                f"animation:nw 1s cubic-bezier(.65,0,.25,1) .2s backwards}}"
                f"@keyframes nw{{from{{transform:scaleX(0)}}}}"
@@ -66,7 +66,7 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
                f"@keyframes caret{{from{{opacity:1;transform:translateX(0)}}"
                f"88%{{opacity:1}}to{{opacity:0;transform:translateX({num(nw + 30)}px)}}}}")
 
-    # Facts in one row with amber dots between them, wrapping when needed.
+    # Facts in one row with gold dots between them, wrapping when needed.
     c.add('<g class="up">')
     y = _facts(c, y + (36 if size == "wide" else 30), list(p.get("facts", [])), p["location"],
                15 if size == "wide" else 14 if size == "mid" else 13, W, t)
@@ -137,7 +137,7 @@ def _facts(c: Canvas, y, facts, location, px, W, t: Theme) -> float:
             x, y = 0.0, y + px + 12
         elif x > 0:
             c.add(f'<circle cx="{num(x + dot / 2)}" cy="{num(y - px * 0.33)}" r="2.6" '
-                  f'fill="{t.amber}"/>')
+                  f'fill="{t.signal}"/>')
             x += dot
         if icon:
             _location(c, x, y, text, px, t, anchor="start")
@@ -152,7 +152,7 @@ def _location(c: Canvas, x, y, text, px, t: Theme, anchor) -> None:
     icon_w = 14
     left = x - w - icon_w if anchor == "end" else x
     c.add(f'<g transform="translate({num(left + 5)} {num(y + 1)})">'
-          f'<path d="{PIN}" fill="{t.turmeric}"/><circle cx="0" cy="-9" r="2" fill="{t.page}"/></g>')
+          f'<path d="{PIN}" fill="{t.signal}"/><circle cx="0" cy="-9" r="2" fill="{t.page}"/></g>')
     c.text(left + icon_w, y, text, px, t.muted)
 
 

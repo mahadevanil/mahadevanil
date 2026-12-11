@@ -63,13 +63,13 @@ def draw(index: int, link: dict, all_links: list[dict], size: str, t: Theme) -> 
         H = box + 12 + 30 + (lines * 14 if lines else 0) + 4
     c = Canvas(W + gap, H + ROW_GAP)
     dark = t.name == "dark"
-    c.rect(0, 0, W, H, t.tint(t.iris, 0.11 if dark else 0.07), r=14)
+    c.rect(0, 0, W, H, t.tint(t.primary, 0.11 if dark else 0.07), r=14)
 
-    icon_fill = t.tint(t.iris, 0.24 if dark else 0.15)
+    icon_fill = t.tint(t.primary, 0.24 if dark else 0.15)
     ix, iy = (14, (H - box) / 2) if layout == "row" else (12, 12)
     c.rect(ix, iy, box, box, icon_fill, r=box * 0.26)
     s = box * 0.56 / 20
-    c.add(icons.place(icons.ICONS[link["icon"]](t.iris, icon_fill),
+    c.add(icons.place(icons.ICONS[link["icon"]](t.primary, icon_fill),
                       ix + (box - 20 * s) / 2, iy + (box - 20 * s) / 2, s))
 
     handle = _handle_lines(link, size)
@@ -90,7 +90,7 @@ def draw(index: int, link: dict, all_links: list[dict], size: str, t: Theme) -> 
         c.text(tx, y, line, hpx, t.muted)
 
     a = 0.7 if size != "narrow" else 0.6
-    c.add(f'<g class="go">{icons.place(icons.arrow(t.amber), W - 8 - 20 * a, 8, a)}</g>')
+    c.add(f'<g class="go">{icons.place(icons.arrow(t.signal), W - 8 - 20 * a, 8, a)}</g>')
     delay = 0.3 + index * 0.08
     c.style(f".go{{animation:go .7s cubic-bezier(.2,.8,.2,1) {delay:.2f}s backwards}}"
             "@keyframes go{from{opacity:0;transform:translate(-5px,5px)}}"

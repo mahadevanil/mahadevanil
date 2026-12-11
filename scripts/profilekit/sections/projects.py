@@ -63,7 +63,7 @@ def images(ctx: Context) -> list[Image]:
 def _head(c: Canvas, x: float, w: float, index: int, p: dict, info: dict | None, t: Theme) -> None:
     """The rule, the number and language on the left, status or stars on the right."""
     c.rect(x, 1, w, 1, t.rule)
-    c.rect(x, 0, 32, 3, t.iris, r=1.5)
+    c.rect(x, 0, 32, 3, t.primary, r=1.5)
     y = 22
     iw = c.text(x, y, f"{index:02d}", 12.5, t.ink, "mono", tracking=0.05)
     lang = language(p, info)
@@ -75,13 +75,13 @@ def _head(c: Canvas, x: float, w: float, index: int, p: dict, info: dict | None,
         lw = measure(label, 10.5, "mono", 0.07)
         pw = lw + 26
         c.add(f'<rect x="{num(right - pw + .6)}" y="{num(y - 14.4)}" width="{num(pw - 1.2)}" height="20" '
-              f'rx="10" fill="none" stroke="{t.amber}" stroke-width="1.2"/>'
-              f'<circle cx="{num(right - pw + 10.5)}" cy="{num(y - 4.4)}" r="3" fill="{t.amber}"/>')
+              f'rx="10" fill="none" stroke="{t.signal}" stroke-width="1.2"/>'
+              f'<circle cx="{num(right - pw + 10.5)}" cy="{num(y - 4.4)}" r="3" fill="{t.signal}"/>')
         c.text(right - 9, y, label, 10.5, t.ink, "mono", anchor="end", tracking=0.07)
     elif info and info.get("stars"):
         stars = f"{info['stars']:,}"
         sw = c.text(right, y, stars, 12, t.muted, "mono", anchor="end", tabular=True)
-        c.add(f'<path d="{icons.star_path(right - sw - 10, y - 4.5, 6)}" fill="{t.amber}"/>')
+        c.add(f'<path d="{icons.star_path(right - sw - 10, y - 4.5, 6)}" fill="{t.signal}"/>')
 
 
 def _lead(c: Canvas, x: float, y: float, info: dict | None, px: float, t: Theme) -> None:
@@ -93,7 +93,7 @@ def _lead(c: Canvas, x: float, y: float, info: dict | None, px: float, t: Theme)
         c.text(x + 15, y, "Repository private for now", px, t.muted)
         return
     w = c.text(x, y, "Open the repository", px, t.ink, "bold")
-    c.add(f'<g class="go">{icons.place(icons.arrow(t.amber), x + w + 2, y - px - 1, 0.8)}</g>')
+    c.add(f'<g class="go">{icons.place(icons.arrow(t.signal), x + w + 2, y - px - 1, 0.8)}</g>')
 
 
 def _motion(c: Canvas) -> None:
@@ -140,7 +140,7 @@ def _spread(p: dict, info: dict | None, projects: list[dict], size: str, t: Them
         y = art_top + art_h + 20
     if p.get("kicker"):
         y += 12
-        c.text(x, y, p["kicker"], 12, t.iris_text, "mono", tracking=0.02)
+        c.text(x, y, p["kicker"], 12, t.primary_text, "mono", tracking=0.02)
         y += 14
     for k, ln in enumerate(wrap_text(p["name"], room, lambda s: measure(s, name_px, "display", -0.015))[:2]):
         y += name_px * (0.98 if k == 0 else 1.08)

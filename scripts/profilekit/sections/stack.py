@@ -33,7 +33,7 @@ def draw(stack: list[dict], size: str, t: Theme) -> str:
     W = WIDTHS[size]
     c = Canvas(W)
     px, ch, pad, gap, lpx, col = STYLE[size]
-    fill = t.tint(t.iris, 0.11 if t.name == "dark" else 0.065)
+    fill = t.tint(t.primary, 0.11 if t.name == "dark" else 0.065)
     y, k = 0.0, 0
     for gi, group in enumerate(stack):
         tools = group["tools"]
@@ -55,7 +55,7 @@ def draw(stack: list[dict], size: str, t: Theme) -> str:
             c.add(f'<g class="ch" style="animation-delay:{.1 + k * .035:.3f}s">')
             c.rect(x, yy, w, ch, fill, r=8)
             c.add(f'<circle cx="{num(x + pad + LED / 2)}" cy="{num(yy + ch / 2)}" r="{num(LED / 2)}" '
-                  f'fill="{t.iris}"/>')
+                  f'fill="{t.primary}"/>')
             c.text(x + pad + LED + 7, yy + ch / 2 + px * 0.35, tool, px, t.ink)
             c.add("</g>")
             k += 1

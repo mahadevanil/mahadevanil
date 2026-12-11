@@ -1,8 +1,8 @@
 """Section titles: an index tab, the title, a caption, over a ruled line.
 
 Each title is its own full-width image, so the README reads top to bottom
-as 01 Find me, 02 Things I've built, and so on. The ink tab with its
-number and the iris underline beneath the title are this profile's section
+as 01 Find me, 02 Things I've built, and so on. The cobalt tab with its
+number and the cobalt underline beneath the title are this profile's section
 mark; the underline draws in when the page loads.
 """
 
@@ -44,12 +44,12 @@ def draw(index: int, title: str, caption: str, size: str, t: Theme) -> str:
     cap_px = CAPTION_PX[size]
     base = TOP[size] + px * 0.74     # cap height sits just under the top air
 
-    # index tab: ink, with the number cut out in the page colour
+    # index tab: cobalt, with the number cut out in the page colour
     label = f"{index:02d}"
     tab_h = round(px * 0.8)
     tab_w = measure(label, 12.5, "mono", 0.04) + 14
     ty = base - tab_h + 1
-    c.rect(0, ty, tab_w, tab_h, t.ink, r=5)
+    c.rect(0, ty, tab_w, tab_h, t.primary, r=5)
     c.text(tab_w / 2, ty + tab_h / 2 + 4.4, label, 12.5, t.page, "mono", anchor="middle", tracking=0.04)
 
     tx = tab_w + 12
@@ -64,7 +64,7 @@ def draw(index: int, title: str, caption: str, size: str, t: Theme) -> str:
         rule = base + 38
     c.rect(0, rule, W, 1, t.rule)
     c.add(f'<rect class="ul" x="0" y="{num(rule - 1)}" width="{num(tx + tw)}" height="3" '
-          f'rx="1.5" fill="{t.iris}"/>')
+          f'rx="1.5" fill="{t.primary}"/>')
     c.style(".ul{transform-box:fill-box;transform-origin:left center;"
             "animation:ul .9s cubic-bezier(.2,.8,.2,1) .15s backwards}"
             "@keyframes ul{from{transform:scaleX(0)}}"

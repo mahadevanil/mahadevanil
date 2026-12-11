@@ -90,16 +90,16 @@ def _cells(c: Canvas, x, y, w, h, t: Theme) -> None:
     art = _panel(c, x, y, w, h, "Cytology image", "448 × 448 photo", t)
     s = min(w, art)
     ox, oy = x + (w - s) / 2, y + 6
-    membrane, edge = t.tint(t.iris, 0.18), t.tint(t.iris, 0.6)
-    nucleus = t.tint(t.turmeric, 0.85)
+    membrane, edge = t.tint(t.primary, 0.18), t.tint(t.primary, 0.6)
+    nucleus = t.tint(t.signal, 0.85)
     for fx, fy, fr in ((.24, .34, .15), (.58, .26, .11), (.8, .6, .13), (.38, .72, .12), (.64, .78, .08)):
         cx, cy, r = ox + fx * s, oy + fy * s, fr * s
         c.add(f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" fill="{membrane}" stroke="{edge}"/>'
               f'<circle cx="{num(cx + r * .15)}" cy="{num(cy - r * .1)}" r="{num(r * .42)}" fill="{nucleus}"/>')
     c.add(f'<g class="scan motion"><rect x="{num(x + 10)}" y="{num(y + 8)}" width="14" '
-          f'height="{num(art - 8)}" fill="{t.turmeric}" opacity=".14"/>'
+          f'height="{num(art - 8)}" fill="{t.signal}" opacity=".14"/>'
           f'<rect x="{num(x + 22)}" y="{num(y + 8)}" width="2" height="{num(art - 8)}" '
-          f'fill="{t.turmeric}"/></g>')
+          f'fill="{t.signal}"/></g>')
 
 
 def _model(c: Canvas, x, y, w, h, t: Theme) -> None:
@@ -111,12 +111,12 @@ def _model(c: Canvas, x, y, w, h, t: Theme) -> None:
         o = k * s * 0.26
         pins += [f"M{num(cx + o)} {num(cy - s / 2)}v-6", f"M{num(cx + o)} {num(cy + s / 2)}v6",
                  f"M{num(cx - s / 2)} {num(cy + o)}h-6", f"M{num(cx + s / 2)} {num(cy + o)}h6"]
-    c.add(f'<path d="{"".join(pins)}" stroke="{t.iris}" stroke-width="2" stroke-linecap="round"/>'
+    c.add(f'<path d="{"".join(pins)}" stroke="{t.primary}" stroke-width="2" stroke-linecap="round"/>'
           f'<rect x="{num(cx - s / 2)}" y="{num(cy - s / 2)}" width="{num(s)}" height="{num(s)}" '
-          f'rx="8" fill="none" stroke="{t.iris}" stroke-width="2"/>'
+          f'rx="8" fill="none" stroke="{t.primary}" stroke-width="2"/>'
           f'<rect class="pulse motion" x="{num(cx - s * .75)}" y="{num(cy - s * .75)}" '
           f'width="{num(s * 1.5)}" height="{num(s * 1.5)}" rx="14" fill="none" '
-          f'stroke="{t.turmeric}" stroke-width="2"/>')
+          f'stroke="{t.signal}" stroke-width="2"/>')
     c.text(cx, cy - 1, "5.5M", 13, t.ink, "mono", anchor="middle")
     c.text(cx, cy + 13, "params", 10, t.muted, anchor="middle")
 
@@ -134,7 +134,7 @@ def _report(c: Canvas, x, y, w, h, t: Theme) -> None:
         c.text(x + pad, by + 4, field, 11, t.muted)
         bx, bw = x + pad + label_w, w - 2 * pad - label_w
         c.rect(bx, by - 3, bw, 6, t.empty, r=3)
-        colour = t.turmeric if field == "Diagnosis" else t.iris
+        colour = t.signal if field == "Diagnosis" else t.primary
         c.rect(bx, by - 3, bw, 6, colour, r=3, extra=f' class="grow f{i}"')
 
 
@@ -178,7 +178,7 @@ def distill(size: str, t: Theme) -> str:
         y += 14
         c.text(0, y, phase, 13, t.ink, "bold")
         w = c.text(measure(phase, 13, "bold") + 10, y, what, 12, t.muted) if size != "narrow" else 0
-        c.text(W, y, f"cosine {cos:.3f}", 12.5, t.turmeric, "mono", anchor="end")
+        c.text(W, y, f"cosine {cos:.3f}", 12.5, t.signal, "mono", anchor="end")
         if size == "narrow":
             y += 18
             c.text(0, y, what, 11.5, t.muted)
@@ -186,14 +186,14 @@ def distill(size: str, t: Theme) -> str:
         y += 14
         tl = bar_max * params / biggest
         c.text(0, y + 11, teacher, 12, t.ink)
-        c.rect(lw, y, tl, 14, t.tint(t.iris, 0.55))
+        c.rect(lw, y, tl, 14, t.tint(t.primary, 0.55))
         c.text(lw + tl + 8, y + 11, f"{params:g}M", 12, t.muted, "mono")
         # student bar, which shrinks from the teacher's length on a loop
         y += 24
         sl = max(bar_max * STUDENT / biggest, 5)
         ratio = tl / sl
         c.text(0, y + 11, "DeiT-tiny", 12, t.ink)
-        c.rect(lw, y, sl, 14, t.turmeric, extra=f' class="grow s{i}"')  # square: scales cleanly
+        c.rect(lw, y, sl, 14, t.signal, extra=f' class="grow s{i}"')  # square: scales cleanly
         note = f"{STUDENT:g}M · {params / STUDENT:.1f}× smaller"
         c.text(lw + sl + 8, y + 11, note, 12, t.ink, "mono", extra=f' class="n{i}"')
         # The bar shrinks from the teacher's length; its label appears after.
@@ -242,7 +242,7 @@ def pipelines(size: str, t: Theme) -> str:
     def glow(x, y, w, h, k):
         c.add(f'<rect class="lit motion" style="animation-delay:{k * STEP:.1f}s" '
               f'x="{num(x + .5)}" y="{num(y + .5)}" width="{num(w - 1)}" height="{num(h - 1)}" '
-              f'rx="10" fill="{t.turmeric}" fill-opacity=".1" stroke="{t.turmeric}" stroke-width="2"/>')
+              f'rx="10" fill="{t.signal}" fill-opacity=".1" stroke="{t.signal}" stroke-width="2"/>')
 
     if size == "wide":
         gap, h = 24, 66
@@ -251,12 +251,12 @@ def pipelines(size: str, t: Theme) -> str:
         for title, results, stages in LANES:
             y += 14
             c.text(0, y, title, 13, t.ink, "bold")
-            c.text(W, y, " · ".join(results), 12, t.turmeric, "mono", anchor="end")
+            c.text(W, y, " · ".join(results), 12, t.signal, "mono", anchor="end")
             y += 12
             for k, (name, sub) in enumerate(stages):
                 x = k * (w + gap)
                 node(c, x, y, w, h, name, sub, t,
-                     stroke=t.iris if k in (1, n - 1) else None)
+                     stroke=t.primary if k in (1, n - 1) else None)
                 glow(x, y, w, h, k)
                 if k:
                     arrow(c, x - gap + 4, y + h / 2, x - 4, y + h / 2, t)
@@ -272,14 +272,14 @@ def pipelines(size: str, t: Theme) -> str:
             y = 26
             for k, (name, sub) in enumerate(stages):
                 node(c, x, y, w, h, name, sub, t, title_px=12.5, sub_px=10.5,
-                     stroke=t.iris if k in (1, n - 1) else None)
+                     stroke=t.primary if k in (1, n - 1) else None)
                 glow(x, y, w, h, k)
                 if k:
                     arrow(c, x + w / 2, y - gap + 4, x + w / 2, y - 4, t)
                 y += h + gap
             y -= gap - 18
             for line in results:
-                c.text(x + w / 2, y, line, 11.5, t.turmeric, "mono", anchor="middle")
+                c.text(x + w / 2, y, line, 11.5, t.signal, "mono", anchor="middle")
                 y += 16
             bottom = max(bottom, y)
         c.height = bottom - 8
@@ -327,7 +327,7 @@ def results(size: str, t: Theme) -> str:
             c.text(0, y + 16, model, 12.5, t.ink, "bold" if best else "text")
             c.text(W, y + 16, f"{bert:.3f}", 12, t.muted, "mono", anchor="end")
             by = y + 6
-        colour = t.turmeric if best else (t.iris if model == "Q-Former V2" else t.tint(t.iris, 0.45))
+        colour = t.signal if best else (t.primary if model == "Q-Former V2" else t.tint(t.primary, 0.45))
         bl = bar_w * rouge
         c.rect(lw, by, bl, 12, colour, r=3, extra=f' class="grow g{i}"')
         c.text(lw + bl + 6, by + 10.5, f"{rouge:.3f}", 11.5, t.ink, "mono")

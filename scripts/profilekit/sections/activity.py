@@ -37,19 +37,24 @@ def busiest(ctx: Context) -> str | None:
     return MONTH_NAMES[int(key[5:]) - 1] if key and n else None
 
 
-def tiles(ctx: Context) -> list[tuple[str, str, str, str, str, bool]]:
-    """(number, unit, label, short label, detail, highlight) for each stat tile."""
+def tiles(ctx: Context) -> list[tuple[str, str, str, str, str, str]]:
+    """(number, unit, label, short label, detail, colour role) for each stat tile.
+
+    The current streak is the one live figure, so it takes the signal colour;
+    the longest streak takes cobalt; the all-time counts stay in ink.
+    """
     runs, d = ctx.runs, ctx.data
     longest, l_from, l_to = runs["longest"]
     current, c_from = runs["current"]
     days = lambda n: "day" if n == 1 else "days"
     return [
-        (f"{longest:,}", days(longest), "longest streak", "longest", span(l_from, l_to), True),
+        (f"{longest:,}", days(longest), "longest streak", "longest", span(l_from, l_to),
+         "primary" if longest else ""),
         (f"{current:,}", days(current), "current streak", "current",
-         f"since {_day(c_from)}" if current else "none right now", True),
-        (f"{d['commits_all_time']:,}", "", "commits", "commits", "all time", False),
+         f"since {_day(c_from)}" if current else "none right now", "signal" if current else ""),
+        (f"{d['commits_all_time']:,}", "", "commits", "commits", "all time", ""),
         (f"{d['merged_prs']:,}", "", "merged pull requests" if d["merged_prs"] != 1 else "merged pull request",
-         "merged PRs", "all time", False),
+         "merged PRs", "all time", ""),
     ]
 
 
@@ -69,7 +74,7 @@ def alt(ctx: Context) -> str:
 
 
 def _bars(c: Canvas, x0: float, w: float, top: float, chart_h: float, ctx: Context, t: Theme) -> float:
-    """Monthly columns, this month in amber. Returns the baseline."""
+    """Monthly columns, this month in gold. Returns the baseline."""
     months = ctx.months
     peak = max((n for _, n in months), default=0) or 1
     base = top + 18 + chart_h       # room for the value over the tallest bar
@@ -79,7 +84,7 @@ def _bars(c: Canvas, x0: float, w: float, top: float, chart_h: float, ctx: Conte
     for i, (key, n) in enumerate(months):
         x = x0 + i * slot + (slot - bar) / 2
         now = i == len(months) - 1
-        colour = t.amber if now else t.iris
+        colour = t.signal if now else t.primary
         h = chart_h * n / peak
         if n:
             h = max(h, 4)
@@ -143,14 +148,15 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     row_h = 84
     big = {"wide": 36, "mid": 30, "narrow": 30}[size]
     y0 = y + 22 + big * 0.74
-    for i, (value, unit, label, short, detail, hot) in enumerate(tiles(ctx)):
+    for i, (value, unit, label, short, detail, role) in enumerate(tiles(ctx)):
         col, row = i % per_row, i // per_row
         x = col * tile_w + (0 if col == 0 else 16)
         room = (col + 1) * tile_w - x - 6
         yy = y0 + row * row_h
         if col:
             c.line(col * tile_w + .5, yy - big * 0.74, col * tile_w + .5, yy + 40, t.rule)
-        w = c.text(x - big * 0.02, yy, value, big, t.amber if hot else t.ink, "display",
+        colour = {"primary": t.primary, "signal": t.signal}.get(role, t.ink)
+        w = c.text(x - big * 0.02, yy, value, big, colour, "display",
                    tracking=-0.02, tabular=True)
         if unit:
             c.text(x + w + 5, yy, unit, 13, t.muted)
