@@ -92,8 +92,8 @@ def hero(size: str, t: Theme) -> str:
     c = Canvas(W)
     c._t = t
     y = _heading(c, W, size, "Recall Desk",
-                 "Safety recalls for the exact vehicle, cited sentence by sentence, "
-                 "and approved by a second person")
+                 "Safety recalls for the exact vehicle, a citation behind every sentence, "
+                 "and a next step only a second person can approve")
     y = chips(c, y + 18, ["Real NHTSA data", "Cite or stay silent", "Two-person approval"], t)
     top = y + 30
     n = len(HERO_STEPS)
@@ -214,7 +214,7 @@ def flow(size: str, t: Theme) -> str:
             x = i * (lw + gap)
             _box(c, x, 0, lw, bottom + 12, t, t.rule, r=14)
             if i:
-                arrow(c, x - gap + 3, 68, x - 3, 68, t, t.primary)
+                arrow(c, x - gap + 3, 18, x - 3, 18, t, t.primary)
         c.height = bottom + 13
     else:
         y = 0
@@ -560,7 +560,6 @@ def gate(size: str, t: Theme) -> str:
         lx += 24 + c.text(lx + 24, y + 9.5, name, 11, t.muted) + 18
     y += 34
     for label, gtext, g, rlabel, r, dev in GATE:
-        wrong = label.startswith("Wrong")
         if stacked:
             c.text(0, y, label, 12.5, t.ink, "bold")
             y += 10
@@ -587,7 +586,7 @@ def gate(size: str, t: Theme) -> str:
         anchor = "end" if g > 50 else "start"
         c.text(gx + (-6 if anchor == "end" else 6), y + bh + 15, gate_label, 10.5, t.muted, "mono",
                anchor=anchor)
-        vcol = t.signal if (wrong and r is not None) else t.ink
+        vcol = t.ink
         if stacked:
             c.text(W, y - 10, value, 12, vcol, "mono", anchor="end")
             y += bh + 34
