@@ -8,6 +8,7 @@ local clone of the project repo, under `docs/readme/`.
 python scripts/repo_art/urologic.py ../urologic-cytology-ai
 python scripts/repo_art/can_ids.py ../can-intrusion-detection
 python scripts/repo_art/acor.py ../acor
+python scripts/repo_art/recall_desk.py ../recall-desk
 ```
 
 It prints the `<picture>` block for each image, to paste into that README.
