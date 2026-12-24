@@ -85,7 +85,7 @@ At NIT Calicut in 2026 I put the two together. I distilled two medical foundatio
   <source media="(max-width: 1099.98px) and (prefers-color-scheme: dark)" srcset="assets/activity-mid-dark.svg">
   <source media="(max-width: 1099.98px)" srcset="assets/activity-mid-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/activity-wide-dark.svg">
-  <img src="assets/activity-wide-light.svg" alt="314 contributions in the last twelve months, active on 65 days, busiest in December. Per month: January 2026 62, February 2026 51, March 2026 0, April 2026 0, May 2026 32, June 2026 9, July 2026 0, August 2026 0, September 2026 0, October 2026 16, November 2026 13, December 2026 131. Longest streak 19 days, 13–31 Jan; current streak 7 days, since 16 Dec. 132 commits and 1 merged pull request all time." width="100%">
+  <img src="assets/activity-wide-light.svg" alt="314 contributions in the last twelve months, active on 65 days, busiest in December. Per month: January 2026 62, February 2026 51, March 2026 0, April 2026 0, May 2026 32, June 2026 9, July 2026 0, August 2026 0, September 2026 0, October 2026 16, November 2026 13, December 2026 131. Longest streak 19 days, 13–31 Jan; current streak 0 days. 132 commits and 1 merged pull request all time." width="100%">
 </picture>
 
 <picture>
