@@ -1847,14 +1847,14 @@
   ],
   [
    "2026-12-25",
-   0,
-   0
+   2,
+   1
   ]
  ],
- "commits_all_time": 132,
+ "commits_all_time": 134,
  "created_at": "2022-02-04T17:18:27Z",
  "followers": 8,
- "last_year_total": 314,
+ "last_year_total": 316,
  "login": "mahadevanil",
  "merged_prs": 1,
  "name": "Mahadev K Anil",
@@ -2111,7 +2111,7 @@
   {
    "branch": "main",
    "languages": {
-    "Python": 241579
+    "Python": 246143
    },
    "name": "mahadevanil",
    "notebooks": [],

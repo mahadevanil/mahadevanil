@@ -19,6 +19,12 @@
   status: In progress
   blurb: Flags injected frames on a car's CAN bus, learned from normal driving and sized for in-vehicle edge hardware.
 
+- repo: recall-desk
+  name: Recall Desk
+  art: recalls
+  kicker: LLM agents · automotive safety
+  blurb: Safety recalls for the exact vehicle, a citation behind every sentence, and a next step only a second person can approve.
+
 - repo: acor
   name: ACOR
   art: cascade
@@ -26,12 +32,6 @@
   status: In progress
   language: Python
   blurb: "Adaptive context for LLM bug repair: a router picks how much code the model sees, and failing tests add more."
-
-- repo: recall-desk
-  name: Recall Desk
-  art: recalls
-  kicker: LLM agents · automotive safety
-  blurb: Safety recalls for the exact vehicle, a citation behind every sentence, and a next step only a second person can approve.
 
 - repo: urologic-cytology-ai
   name: UroLogic
