@@ -20,9 +20,13 @@ exclude_languages: [HTML, CSS, SCSS, Sass, Less, Stylus, Markdown, TeX, XSLT, Pr
 # stars). fast-api-basics has a committed virtualenv: 75 MB of library code.
 exclude_repos: [fast-api-basics]
 
-# "Find me" cards, in order. icon is one of: linkedin, email, kaggle, medium,
+# "Find me" cards, in order. icon is one of: website, linkedin, email, kaggle, medium,
 # stackoverflow, resume.
 links:
+  - icon: website
+    label: Portfolio
+    handle: mahadev-k-anil.vercel.app
+    url: https://mahadev-k-anil.vercel.app/
   - icon: linkedin
     label: LinkedIn
     handle: mahadev-k-anil

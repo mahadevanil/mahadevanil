@@ -46,7 +46,13 @@ def resume(accent: str, page: str) -> str:
             _stroke("M12 3v4h4M7 10h6M7 13h6M7 16h3.5", accent, 1.4))
 
 
-ICONS = {"linkedin": linkedin, "email": email, "kaggle": kaggle,
+def website(accent: str, page: str) -> str:
+    return (_stroke("M10 2.8a7.2 7.2 0 1 0 0 14.4a7.2 7.2 0 1 0 0-14.4z", accent) +
+            _stroke("M10 2.8c-2.3 2-3.3 4.4-3.3 7.2s1 5.2 3.3 7.2c2.3-2 3.3-4.4 3.3-7.2s-1-5.2-3.3-7.2z"
+                    "M3.2 7.6h13.6M3.2 12.4h13.6", accent, 1.3))
+
+
+ICONS = {"website": website, "linkedin": linkedin, "email": email, "kaggle": kaggle,
          "medium": medium, "stackoverflow": stackoverflow, "resume": resume}
 
 
