@@ -474,6 +474,90 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
     return "".join(css)
 
 
+def recalls(c: Canvas, x, y, w, h, t: Theme) -> str:
+    """Recall Desk: every recall on file, filtered down to the customer's
+    vehicle before anything is ranked; the answer is written line by line,
+    each line with its citation; then a second person approves the next
+    step. At rest: the vehicle's recalls lit, the cited answer, the check."""
+    loop = 8.0
+    pc = lambda sec: f"{100 * sec / loop:.2f}%"
+    css = []
+    top = y + 12
+    body = h - 14
+    gap = max(18.0, w * 0.07)
+    gw = w * 0.28
+    aw = w * 0.34
+    pw = w - gw - aw - 2 * gap
+    ax = x + gw + gap
+    px = ax + aw + gap
+    for lx, label in ((x, "all recalls"), (ax, "cited answer"), (px, "2nd person")):
+        c.text(lx, y + 6, label, 6.5, t.muted, "mono")
+
+    # the recall grid: the vehicle filter keeps five
+    cols, rows = 6, 5
+    cell = min(gw / cols, body / rows)
+    r = cell * 0.26
+    gx = x + (gw - cell * cols) / 2
+    gy = top + (body - cell * rows) / 2
+    hits = {(1, 1), (4, 1), (2, 2), (0, 3), (3, 4)}
+    for j in range(rows):
+        for i in range(cols):
+            cx, cy = gx + (i + .5) * cell, gy + (j + .5) * cell
+            hit = (i, j) in hits
+            c.add(f'<circle class="{"hit" if hit else "miss"}" cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" '
+                  f'fill="{t.primary if hit else t.mark}"{"" if hit else " opacity=\".3\""}/>')
+    f0 = 1.2
+    css.append(f".miss{{animation:miss {num(loop)}s ease-out infinite}}"
+               f"@keyframes miss{{0%,{pc(f0)}{{opacity:1}}{pc(f0 + .5)},{pc(loop - .3)}{{opacity:.3}}100%{{opacity:1}}}}"
+               f".hit{{animation:hit {num(loop)}s ease-out infinite}}"
+               f"@keyframes hit{{0%,{pc(f0)}{{fill:{t.mark}}}{pc(f0 + .5)},{pc(loop - .3)}{{fill:{t.primary}}}"
+               f"100%{{fill:{t.mark}}}}}")
+    mid = top + body / 2
+    _arrow(c, x + gw + 3, ax - 3, mid, t)
+
+    # the answer: three lines, each with its citation tag
+    c.add(f'<rect x="{num(ax + .5)}" y="{num(top + .5)}" width="{num(aw - 1)}" height="{num(body - 1)}" rx="6" '
+          f'fill="{t.page}" stroke="{t.rule}"/>')
+    n = 3
+    pitch = (body - 16) / n
+    tag = 11
+    for k in range(n):
+        ly = top + 8 + k * pitch + pitch / 2
+        lw = (aw - 22 - tag) * (1, .78, .9)[k]
+        a = 2.0 + k * .6
+        c.rect(ax + 8, ly - 1.6, lw, 3.2, t.tint(t.ink, .42), r=1.6, extra=f' class="w{k}"')
+        c.add(f'<g class="g{k}"><rect x="{num(ax + 11 + lw)}" y="{num(ly - 4)}" width="{tag}" height="8" rx="2" '
+              f'fill="none" stroke="{t.primary}" stroke-width=".9"/>')
+        c.text(ax + 11 + lw + tag / 2, ly + 2.2, str(k + 1), 6, t.primary_text, "mono", anchor="middle")
+        c.add("</g>")
+        css.append(f".w{k}{{transform-box:fill-box;transform-origin:left center;"
+                   f"animation:w{k} {num(loop)}s ease-out infinite}}"
+                   f"@keyframes w{k}{{0%,{pc(a)}{{transform:scaleX(0)}}{pc(a + .45)},{pc(loop - .3)}"
+                   f"{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}"
+                   f".g{k}{{animation:g{k} {num(loop)}s linear infinite}}"
+                   f"@keyframes g{k}{{0%,{pc(a + .45)}{{opacity:0}}{pc(a + .6)},{pc(loop - .3)}{{opacity:1}}"
+                   f"100%{{opacity:0}}}}")
+    _arrow(c, ax + aw + 3, px - 3, mid, t)
+
+    # the approval: the agent proposes, a second person signs off
+    hr = min(6.5, pw * .1)
+    for k, (stroke, sx) in enumerate(((t.muted, px + pw * .28), (t.primary, px + pw * .72))):
+        hy = mid - hr * 1.2
+        c.add(f'<circle cx="{num(sx)}" cy="{num(hy)}" r="{num(hr)}" fill="{t.page}" stroke="{stroke}" stroke-width="1.3"/>'
+              f'<path d="M{num(sx - hr * 1.6)} {num(mid + hr * 1.9)}a{num(hr * 1.6)} {num(hr * 1.6)} 0 0 1 '
+              f'{num(hr * 3.2)} 0" fill="none" stroke="{stroke}" stroke-width="1.3" stroke-linecap="round"/>')
+    cx, cy = px + pw * .72 + hr * 1.5, mid - hr * 2.4
+    c.add(f'<g class="ok"><circle cx="{num(cx)}" cy="{num(cy)}" r="5" fill="{t.signal}"/>'
+          f'<path d="M{num(cx - 2.4)} {num(cy)}l1.7 1.7l3.2 -3.4" fill="none" stroke="{t.page}" stroke-width="1.4" '
+          f'stroke-linecap="round" stroke-linejoin="round"/></g>')
+    a = 4.6
+    css.append(f".ok{{transform-box:fill-box;transform-origin:center;animation:ok {num(loop)}s ease-out infinite}}"
+               f"@keyframes ok{{0%,{pc(a)}{{opacity:0;transform:scale(.4)}}{pc(a + .35)},{pc(loop - .3)}"
+               f"{{opacity:1;transform:none}}100%{{opacity:0}}}}")
+    css.append(FLOW)
+    return "".join(css)
+
+
 def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
     """Self-contained project folders dropping in one after another."""
     n = max(4, min(7, int(w // 54)))
@@ -497,7 +581,8 @@ def drops(c: Canvas, x, y, w, h, t: Theme) -> str:
     return "".join(css)
 
 
-ARTS: dict[str, Art] = {"can-bus": can_bus, "cytology": cytology, "cascade": cascade, "drops": drops}
+ARTS: dict[str, Art] = {"can-bus": can_bus, "cytology": cytology, "cascade": cascade, "recalls": recalls,
+                       "drops": drops}
 
 
 def band(c: Canvas, x, y, w, kind: str | None, t: Theme, h: float = ART_H,

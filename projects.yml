@@ -4,7 +4,7 @@
 #     blurb: One line on what it does.
 #     kicker: What kind of work   (optional, a few words over the name)
 #     status: In progress         (optional, a gold tag on the card)
-#     art: can-bus | cytology | cascade | drops   (optional card animation)
+#     art: can-bus | cytology | cascade | recalls | drops   (optional card animation)
 #     featured: true              (optional: the first one marked spans the
 #                                  column, drawing beside its words)
 #     language: Python            (optional: only used while the repo is private)
@@ -26,6 +26,12 @@
   status: In progress
   language: Python
   blurb: "Adaptive context for LLM bug repair: a router picks how much code the model sees, and failing tests add more."
+
+- repo: recall-desk
+  name: Recall Desk
+  art: recalls
+  kicker: LLM agents · automotive safety
+  blurb: Safety recalls for the exact vehicle, a citation behind every sentence, and a next step only a second person can approve.
 
 - repo: urologic-cytology-ai
   name: UroLogic
