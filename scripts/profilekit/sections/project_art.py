@@ -475,17 +475,21 @@ def cascade(c: Canvas, x, y, w, h, t: Theme) -> str:
 
 
 def recalls(c: Canvas, x, y, w, h, t: Theme) -> str:
-    """Recall Desk: every recall on file, filtered down to the customer's
-    vehicle before anything is ranked; the answer is written line by line,
-    each line with its citation; then a second person approves the next
-    step. At rest: the vehicle's recalls lit, the cited answer, the check."""
-    loop = 8.0
+    """Recall Desk: a scan line sweeps every recall on file and keeps only
+    the customer's vehicle, whose recalls ping as they match; the answer is
+    written line by line, a citation thread running from each sentence back
+    to the recall behind it; then the proposed step travels to the agent,
+    on to a second person, who signs it off, and it runs once. At rest: the
+    vehicle's recalls lit, every thread drawn, the check and "runs once"."""
+    loop = 9.0
+    end = loop - .3
     pc = lambda sec: f"{100 * sec / loop:.2f}%"
     css = []
+    dark = t.name == "dark"
     top = y + 12
     body = h - 14
-    gap = max(18.0, w * 0.07)
-    gw = w * 0.28
+    gap = max(22.0, w * 0.08)
+    gw = w * 0.27
     aw = w * 0.34
     pw = w - gw - aw - 2 * gap
     ax = x + gw + gap
@@ -493,66 +497,129 @@ def recalls(c: Canvas, x, y, w, h, t: Theme) -> str:
     for lx, label in ((x, "all recalls"), (ax, "cited answer"), (px, "2nd person")):
         c.text(lx, y + 6, label, 6.5, t.muted, "mono")
 
-    # the recall grid: the vehicle filter keeps five
+    # the recall grid, and the vehicle filter sweeping across it
     cols, rows = 6, 5
     cell = min(gw / cols, body / rows)
     r = cell * 0.26
     gx = x + (gw - cell * cols) / 2
     gy = top + (body - cell * rows) / 2
-    hits = {(1, 1), (4, 1), (2, 2), (0, 3), (3, 4)}
+    hits = [(1, 1), (4, 1), (2, 2), (0, 3), (3, 4)]
+    s0, s1 = .3, 1.7
+    passed = lambda i: s0 + (i + .5) / cols * (s1 - s0)
+    under = len(c.parts)   # citation threads go here, beneath the dots
+    c.add(f'<rect class="beam motion" x="{num(gx - cell)}" y="{num(gy - 2)}" width="{num(cell)}" '
+          f'height="{num(cell * rows + 4)}" rx="{num(cell / 2)}" fill="{t.tint(t.primary, .3 if dark else .22)}" opacity="0"/>')
+    css.append(f".beam{{animation:beam {num(loop)}s linear infinite}}"
+               f"@keyframes beam{{0%,{pc(s0 - .1)}{{opacity:0;transform:none}}{pc(s0)}{{opacity:1}}"
+               f"{pc(s1)}{{opacity:1;transform:translateX({num(cell * (cols + 1))}px)}}"
+               f"{pc(s1 + .1)},100%{{opacity:0;transform:translateX({num(cell * (cols + 1))}px)}}}}")
+    centre = lambda i, j: (gx + (i + .5) * cell, gy + (j + .5) * cell)
     for j in range(rows):
         for i in range(cols):
-            cx, cy = gx + (i + .5) * cell, gy + (j + .5) * cell
-            hit = (i, j) in hits
-            c.add(f'<circle class="{"hit" if hit else "miss"}" cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" '
-                  f'fill="{t.primary if hit else t.mark}"{"" if hit else " opacity=\".3\""}/>')
-    f0 = 1.2
-    css.append(f".miss{{animation:miss {num(loop)}s ease-out infinite}}"
-               f"@keyframes miss{{0%,{pc(f0)}{{opacity:1}}{pc(f0 + .5)},{pc(loop - .3)}{{opacity:.3}}100%{{opacity:1}}}}"
-               f".hit{{animation:hit {num(loop)}s ease-out infinite}}"
-               f"@keyframes hit{{0%,{pc(f0)}{{fill:{t.mark}}}{pc(f0 + .5)},{pc(loop - .3)}{{fill:{t.primary}}}"
-               f"100%{{fill:{t.mark}}}}}")
-    mid = top + body / 2
-    _arrow(c, x + gw + 3, ax - 3, mid, t)
+            cx, cy = centre(i, j)
+            if (i, j) in hits:
+                c.add(f'<circle class="h{i}" cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" fill="{t.primary}"/>'
+                      f'<circle class="p{i} motion" cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" fill="none" '
+                      f'stroke="{t.primary}" stroke-width="1" opacity="0"/>')
+            else:
+                c.add(f'<circle class="m{i}" cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}" fill="{t.mark}" opacity=".28"/>')
+    for i in range(cols):
+        a = passed(i)
+        css.append(f".m{i}{{animation:m{i} {num(loop)}s ease-out infinite}}"
+                   f"@keyframes m{i}{{0%,{pc(a)}{{opacity:1}}{pc(a + .3)},{pc(end)}{{opacity:.28}}100%{{opacity:1}}}}"
+                   f".h{i}{{animation:h{i} {num(loop)}s ease-out infinite}}"
+                   f"@keyframes h{i}{{0%,{pc(a)}{{fill:{t.mark}}}{pc(a + .15)},{pc(end)}{{fill:{t.primary}}}"
+                   f"100%{{fill:{t.mark}}}}}"
+                   f".p{i}{{transform-box:fill-box;transform-origin:center;animation:p{i} {num(loop)}s ease-out infinite}}"
+                   f"@keyframes p{i}{{0%,{pc(a)}{{opacity:0;transform:scale(1)}}{pc(a + .05)}{{opacity:.9}}"
+                   f"{pc(a + .8)},100%{{opacity:0;transform:scale(2.8)}}}}")
 
-    # the answer: three lines, each with its citation tag
+    # the answer: lines written one by one, each threaded back to its recall
     c.add(f'<rect x="{num(ax + .5)}" y="{num(top + .5)}" width="{num(aw - 1)}" height="{num(body - 1)}" rx="6" '
           f'fill="{t.page}" stroke="{t.rule}"/>')
     n = 3
     pitch = (body - 16) / n
     tag = 11
+    cited = [hits[1], hits[2], hits[4]]
+    thread = t.tint(t.primary, .55)
     for k in range(n):
         ly = top + 8 + k * pitch + pitch / 2
         lw = (aw - 22 - tag) * (1, .78, .9)[k]
-        a = 2.0 + k * .6
+        a = 2.2 + k * .7
+        dx, dy = centre(*cited[k])
+        x0, x1 = dx, ax + 4
+        mx = (x0 + x1) / 2
+        c.parts.insert(under, f'<path class="t{k}" d="M{num(x0)} {num(dy)}C{num(mx)} {num(dy)} {num(mx)} {num(ly)} '
+                       f'{num(x1)} {num(ly)}" pathLength="1" stroke-dasharray="1" fill="none" stroke="{thread}" '
+                       f'stroke-width=".9"/>')
+        c.add(f'<circle class="g{k}" cx="{num(x1)}" cy="{num(ly)}" r="1.6" fill="{t.primary}"/>')
         c.rect(ax + 8, ly - 1.6, lw, 3.2, t.tint(t.ink, .42), r=1.6, extra=f' class="w{k}"')
         c.add(f'<g class="g{k}"><rect x="{num(ax + 11 + lw)}" y="{num(ly - 4)}" width="{tag}" height="8" rx="2" '
               f'fill="none" stroke="{t.primary}" stroke-width=".9"/>')
         c.text(ax + 11 + lw + tag / 2, ly + 2.2, str(k + 1), 6, t.primary_text, "mono", anchor="middle")
         c.add("</g>")
-        css.append(f".w{k}{{transform-box:fill-box;transform-origin:left center;"
+        css.append(f".t{k}{{animation:t{k} {num(loop)}s ease-in-out infinite}}"
+                   f"@keyframes t{k}{{0%,{pc(a - .2)}{{stroke-dashoffset:1}}{pc(a + .25)},{pc(end)}"
+                   f"{{stroke-dashoffset:0}}100%{{stroke-dashoffset:1}}}}"
+                   f".w{k}{{transform-box:fill-box;transform-origin:left center;"
                    f"animation:w{k} {num(loop)}s ease-out infinite}}"
-                   f"@keyframes w{k}{{0%,{pc(a)}{{transform:scaleX(0)}}{pc(a + .45)},{pc(loop - .3)}"
+                   f"@keyframes w{k}{{0%,{pc(a + .2)}{{transform:scaleX(0)}}{pc(a + .6)},{pc(end)}"
                    f"{{transform:scaleX(1)}}100%{{transform:scaleX(0)}}}}"
                    f".g{k}{{animation:g{k} {num(loop)}s linear infinite}}"
-                   f"@keyframes g{k}{{0%,{pc(a + .45)}{{opacity:0}}{pc(a + .6)},{pc(loop - .3)}{{opacity:1}}"
+                   f"@keyframes g{k}{{0%,{pc(a + .2)}{{opacity:0}}{pc(a + .3)},{pc(end)}{{opacity:1}}"
                    f"100%{{opacity:0}}}}")
-    _arrow(c, ax + aw + 3, px - 3, mid, t)
 
-    # the approval: the agent proposes, a second person signs off
+    # the approval: the step goes to the agent, then to a second person
+    mid = top + body / 2
     hr = min(6.5, pw * .1)
-    for k, (stroke, sx) in enumerate(((t.muted, px + pw * .28), (t.primary, px + pw * .72))):
-        hy = mid - hr * 1.2
-        c.add(f'<circle cx="{num(sx)}" cy="{num(hy)}" r="{num(hr)}" fill="{t.page}" stroke="{stroke}" stroke-width="1.3"/>'
+    ux, vx = px + pw * .24, px + pw * .72
+    hy = mid - hr * 1.2
+    for sx, stroke, cls in ((ux, t.muted, ""), (vx, t.primary, "rv")):
+        c.add(f'<g class="{cls}"><circle cx="{num(sx)}" cy="{num(hy)}" r="{num(hr)}" fill="{t.page}" '
+              f'stroke="{stroke}" stroke-width="1.3"/>'
               f'<path d="M{num(sx - hr * 1.6)} {num(mid + hr * 1.9)}a{num(hr * 1.6)} {num(hr * 1.6)} 0 0 1 '
-              f'{num(hr * 3.2)} 0" fill="none" stroke="{stroke}" stroke-width="1.3" stroke-linecap="round"/>')
-    cx, cy = px + pw * .72 + hr * 1.5, mid - hr * 2.4
-    c.add(f'<g class="ok"><circle cx="{num(cx)}" cy="{num(cy)}" r="5" fill="{t.signal}"/>'
+              f'{num(hr * 3.2)} 0" fill="none" stroke="{stroke}" stroke-width="1.3" stroke-linecap="round"/></g>')
+    _arrow(c, ax + aw + 3, ux - hr * 1.6 - 4, mid, t)
+    c.add(f'<path class="flow" d="M{num(ux + hr * 1.3)} {num(hy)}H{num(vx - hr - 3)}" stroke="{t.muted}" '
+          f'stroke-width="1" stroke-dasharray="2 2.5"/>')
+    pk = 6
+    legs = [(ax + aw + 2, ux - hr * 1.6 - 4 - pk, mid, 4.5), (ux + hr * 1.3, vx - hr - 3 - pk, hy, 5.2)]
+    for k, (fx, tx_, ly, a) in enumerate(legs):
+        c.add(f'<rect class="k{k} motion" x="{num(fx)}" y="{num(ly - 2.5)}" width="{pk}" height="5" rx="1.5" '
+              f'fill="{t.signal}" opacity="0"/>')
+        css.append(f".k{k}{{animation:k{k} {num(loop)}s ease-in-out infinite}}"
+                   f"@keyframes k{k}{{0%,{pc(a)}{{opacity:0;transform:none}}{pc(a + .08)}{{opacity:1}}"
+                   f"{pc(a + .55)}{{opacity:1;transform:translateX({num(tx_ - fx)}px)}}"
+                   f"{pc(a + .65)},100%{{opacity:0;transform:translateX({num(tx_ - fx)}px)}}}}")
+    a = 5.95
+    css.append(f".rv{{transform-box:fill-box;transform-origin:center bottom;animation:rv {num(loop)}s ease-out infinite}}"
+               f"@keyframes rv{{0%,{pc(a - .15)}{{transform:none}}{pc(a)}{{transform:scale(1.12)}}"
+               f"{pc(a + .25)},100%{{transform:none}}}}")
+
+    # the sign-off: a gold check with a burst, then the step runs once
+    cx, cy = vx + hr * 1.5, mid - hr * 2.4
+    rays = "".join(f'<path d="M{num(cx + 7 * math.cos(q))} {num(cy + 7 * math.sin(q))}'
+                   f'L{num(cx + 10 * math.cos(q))} {num(cy + 10 * math.sin(q))}"/>'
+                   for q in (math.pi * (k / 4 - .5) for k in range(8)))
+    c.add(f'<g class="burst motion" stroke="{t.signal}" stroke-width="1.1" stroke-linecap="round" opacity="0">{rays}</g>'
+          f'<g class="ok"><circle cx="{num(cx)}" cy="{num(cy)}" r="5" fill="{t.signal}"/>'
           f'<path d="M{num(cx - 2.4)} {num(cy)}l1.7 1.7l3.2 -3.4" fill="none" stroke="{t.page}" stroke-width="1.4" '
           f'stroke-linecap="round" stroke-linejoin="round"/></g>')
-    a = 4.6
     css.append(f".ok{{transform-box:fill-box;transform-origin:center;animation:ok {num(loop)}s ease-out infinite}}"
-               f"@keyframes ok{{0%,{pc(a)}{{opacity:0;transform:scale(.4)}}{pc(a + .35)},{pc(loop - .3)}"
+               f"@keyframes ok{{0%,{pc(a)}{{opacity:0;transform:scale(.3)}}{pc(a + .2)}{{opacity:1;transform:scale(1.25)}}"
+               f"{pc(a + .4)},{pc(end)}{{opacity:1;transform:none}}100%{{opacity:0}}}}"
+               f".burst{{transform-box:fill-box;transform-origin:center;animation:burst {num(loop)}s ease-out infinite}}"
+               f"@keyframes burst{{0%,{pc(a + .1)}{{opacity:0;transform:scale(.6)}}{pc(a + .2)}{{opacity:1}}"
+               f"{pc(a + .7)},100%{{opacity:0;transform:scale(1.4)}}}}")
+    run_y = mid + hr * 1.9 + 9
+    run_w = 40
+    c.add(f'<g class="run"><rect x="{num(vx - run_w / 2)}" y="{num(run_y)}" width="{run_w}" height="9" rx="4.5" '
+          f'fill="{t.tint(t.signal, .2 if dark else .14)}" stroke="{t.signal}" stroke-width=".8"/>')
+    c.text(vx, run_y + 6.4, "runs once", 5.8, t.ink, "mono", anchor="middle")
+    c.add("</g>")
+    b = a + .6
+    css.append(f".run{{animation:run {num(loop)}s ease-out infinite}}"
+               f"@keyframes run{{0%,{pc(b)}{{opacity:0;transform:translateY(3px)}}{pc(b + .3)},{pc(end)}"
                f"{{opacity:1;transform:none}}100%{{opacity:0}}}}")
     css.append(FLOW)
     return "".join(css)
