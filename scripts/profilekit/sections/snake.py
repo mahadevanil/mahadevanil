@@ -1,5 +1,5 @@
 """The snake that eats the contribution calendar, drawn as a night drive: an
-gold head with two headlamps throwing a beam of cobalt blue ahead of it,
+sienna head with two headlamps throwing a beam of blue ahead of it,
 and a body that tapers and fades behind it like a light trail.
 
 Route. The snake turns only into weeks with contributions. It comes in from

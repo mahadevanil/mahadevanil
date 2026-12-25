@@ -41,7 +41,7 @@ def tiles(ctx: Context) -> list[tuple[str, str, str, str, str, str]]:
     """(number, unit, label, short label, detail, colour role) for each stat tile.
 
     The current streak is the one live figure, so it takes the signal colour;
-    the longest streak takes cobalt; the all-time counts stay in ink.
+    the longest streak takes blue; the all-time counts stay in ink.
     """
     runs, d = ctx.runs, ctx.data
     longest, l_from, l_to = runs["longest"]
@@ -74,7 +74,7 @@ def alt(ctx: Context) -> str:
 
 
 def _bars(c: Canvas, x0: float, w: float, top: float, chart_h: float, ctx: Context, t: Theme) -> float:
-    """Monthly columns, this month in gold. Returns the baseline."""
+    """Monthly columns, this month in sienna. Returns the baseline."""
     months = ctx.months
     peak = max((n for _, n in months), default=0) or 1
     base = top + 18 + chart_h       # room for the value over the tallest bar

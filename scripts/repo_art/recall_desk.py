@@ -321,7 +321,7 @@ RETRIEVAL_ALT = ("Retrieval. All recalls pass through a vehicle filter on make, 
 
 
 def _dots(c: Canvas, x, y, w, h, keep_only: bool, t: Theme, cls: str = "") -> None:
-    """A grid of recalls: cobalt ones are this vehicle's, grey ones other cars'."""
+    """A grid of recalls: blue ones are this vehicle's, grey ones other cars'."""
     _box(c, x, y, w, h, t, t.rule, r=8)
     cols, rows = 6, 4
     mine = {3, 8, 14, 19, 22}

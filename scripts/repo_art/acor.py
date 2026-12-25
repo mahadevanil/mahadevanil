@@ -89,7 +89,7 @@ def _travel(cls: str, dx: float, dy: float, a: float, b: float) -> str:
 
 
 def _mark(c: Canvas, cx: float, cy: float, kind, t: Theme, cls: str = "") -> None:
-    """A result badge: tick (pass, cobalt), cross (fail, gold) or dash (not run)."""
+    """A result badge: tick (pass, blue), cross (fail, sienna) or dash (not run)."""
     col = {True: t.primary, False: t.signal, None: t.muted}[kind]
     if kind is True:
         glyph = f'<path d="M{num(cx - 4.5)} {num(cy + .2)}l3.2 3.3l6 -6.6" fill="none"'
@@ -152,7 +152,7 @@ def hero(size: str, t: Theme) -> str:
                "text" if planned else "mono", anchor="end")
         by = ry + 18
         if planned:
-            # size unknown: a dashed outline, lit in cobalt once the cascade reaches it
+            # size unknown: a dashed outline, lit in blue once the cascade reaches it
             w = max_bar * 0.62
             c.add(f'<rect x="{num(bx + .5)}" y="{num(by + .5)}" width="{num(w - 1)}" height="{bar_h - 1}" '
                   f'rx="3" fill="none" stroke="{t.rule}" stroke-dasharray="4 3"/>')

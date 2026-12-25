@@ -44,7 +44,7 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     c.text(0, 15, kicker, kick_px, t.primary_text, "mono", tracking=0.02, extra=' class="fd"')
 
     # Name: as large as fits. On load it is wiped in left to right behind an
-    # gold caret, like a display booting; at rest it is simply there.
+    # sienna caret, like a display booting; at rest it is simply there.
     name_px = NAME_PX[size]
     while measure(p["name"], name_px, "display", -0.025) > W and name_px > 20:
         name_px -= 1
@@ -66,7 +66,7 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
                f"@keyframes caret{{from{{opacity:1;transform:translateX(0)}}"
                f"88%{{opacity:1}}to{{opacity:0;transform:translateX({num(nw + 30)}px)}}}}")
 
-    # Facts in one row with gold dots between them, wrapping when needed.
+    # Facts in one row with sienna dots between them, wrapping when needed.
     c.add('<g class="up">')
     y = _facts(c, y + (36 if size == "wide" else 30), list(p.get("facts", [])), p["location"],
                15 if size == "wide" else 14 if size == "mid" else 13, W, t)

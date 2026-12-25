@@ -65,7 +65,7 @@ def can_bus(c: Canvas, x, y, w, h, t: Theme) -> str:
     with the newest frames at the right, where the IDS reads them. Normal
     IDs repeat on fixed schedules. A DoS flood on 0x000 takes the bus, and
     spoofed frames crowd the RPM ID; the anomaly score under the lanes
-    crosses its threshold each time and the IDS lamp turns gold. At rest:
+    crosses its threshold each time and the IDS lamp turns sienna. At rest:
     a flood in view, flagged."""
     loop, P = 9.0, BUS_LOOP
     lab, side = 40, 56
@@ -193,7 +193,7 @@ FLAG = 0   # the cell the model flags
 
 def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
     """UroLogic: a reticle finds each cell on the slide and boxes it, one
-    flagged in gold; the image goes to a phone that runs the model with
+    flagged in sienna; the image goes to a phone that runs the model with
     no connection; a Paris System report fills in, field by field, with the
     diagnosis last. At rest: every cell boxed and the report complete."""
     loop = 8.0
@@ -207,7 +207,7 @@ def cytology(c: Canvas, x, y, w, h, t: Theme) -> str:
     css = []
 
     # slide: cells with a pale membrane and a darker nucleus, each found and boxed.
-    # Nuclei take the stain's blue; the flagged cell's is gold and larger, as an
+    # Nuclei take the stain's blue; the flagged cell's is sienna and larger, as an
     # atypical cell's nucleus fills more of the cell.
     c.add(f'<rect x="{num(x + .5)}" y="{num(y + .5)}" width="{num(s - 1)}" height="{num(s - 1)}" rx="6" '
           f'fill="{t.page}" stroke="{t.rule}"/>')
@@ -596,7 +596,7 @@ def recalls(c: Canvas, x, y, w, h, t: Theme) -> str:
                f"@keyframes rv{{0%,{pc(a - .15)}{{transform:none}}{pc(a)}{{transform:scale(1.12)}}"
                f"{pc(a + .25)},100%{{transform:none}}}}")
 
-    # the sign-off: a gold check with a burst, then the step runs once
+    # the sign-off: a sienna check with a burst, then the step runs once
     cx, cy = vx + hr * 1.5, mid - hr * 2.4
     rays = "".join(f'<path d="M{num(cx + 7 * math.cos(q))} {num(cy + 7 * math.sin(q))}'
                    f'L{num(cx + 10 * math.cos(q))} {num(cy + 10 * math.sin(q))}"/>'

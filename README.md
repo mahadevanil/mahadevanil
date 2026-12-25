@@ -11,7 +11,7 @@
   <source media="(max-width: 1099.98px) and (prefers-color-scheme: dark)" srcset="assets/header-mid-dark.svg">
   <source media="(max-width: 1099.98px)" srcset="assets/header-mid-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-wide-dark.svg">
-  <img src="assets/header-wide-light.svg" alt="Mahadev K Anil. AI/ML engineer, Flutter developer. AI/ML Intern, Bosch Global Software Technologies. M.Tech AI &amp; Data Science, CUSAT. Bengaluru, India. Contribution calendar: 316 contributions in the last year, busiest month December 2026 with 133." width="100%">
+  <img src="assets/header-wide-light.svg" alt="Mahadev K Anil. AI/ML engineer, Flutter developer. AI/ML Intern, Bosch Global Software Technologies. M.Tech AI &amp; Data Science, CUSAT. Bengaluru, India. Contribution calendar: 319 contributions in the last year, busiest month December 2026 with 136." width="100%">
 </picture>
 
 I'm an AI/ML engineer who started out as a Flutter developer. I'm now an intern at Bosch Global Software Technologies in Bengaluru, where I work on using large language models for static analysis of automotive C code, and I'm doing an M.Tech in AI and Data Science at CUSAT (2025 to 2027). My thesis, ACOR, predicts how much code context an LLM needs to fix a bug before the first call, and adds more only when the tests fail, to cut the cost of each repair.
@@ -87,7 +87,7 @@ At NIT Calicut in 2026 I put the two together. I distilled two medical foundatio
   <source media="(max-width: 1099.98px) and (prefers-color-scheme: dark)" srcset="assets/activity-mid-dark.svg">
   <source media="(max-width: 1099.98px)" srcset="assets/activity-mid-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/activity-wide-dark.svg">
-  <img src="assets/activity-wide-light.svg" alt="316 contributions in the last twelve months, active on 66 days, busiest in December. Per month: January 2026 62, February 2026 51, March 2026 0, April 2026 0, May 2026 32, June 2026 9, July 2026 0, August 2026 0, September 2026 0, October 2026 16, November 2026 13, December 2026 133. Longest streak 19 days, 13–31 Jan; current streak 1 day, since 25 Dec. 134 commits and 1 merged pull request all time." width="100%">
+  <img src="assets/activity-wide-light.svg" alt="319 contributions in the last twelve months, active on 66 days, busiest in December. Per month: January 2026 62, February 2026 51, March 2026 0, April 2026 0, May 2026 32, June 2026 9, July 2026 0, August 2026 0, September 2026 0, October 2026 16, November 2026 13, December 2026 136. Longest streak 19 days, 13–31 Jan; current streak 1 day, since 25 Dec. 137 commits and 1 merged pull request all time." width="100%">
 </picture>
 
 <picture>
