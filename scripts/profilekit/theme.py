@@ -1,24 +1,21 @@
 """Colours for the light and dark versions of every image.
 
-The accents come from Sanzo Wada's A Dictionary of Color Combinations
-(配色総鑑, 1933), combination No. 333: Blue, Burnt Sienna, Cobalt Green and
-Lemon Yellow. My portfolio site uses the same combination and the same
-values (content/design-tokens.json there), so the two read as one design.
+Neon on near-black: one lime accent and one cyan, with neutral greys. The
+same lime and cyan run through my portfolio site (content/design-tokens.json
+there), so the two read as one design.
 
-  Blue          #006eb8  data (calendar, bars, chips, drawings), the
-                         section marks
-  Burnt Sienna  #ae5224  the one signal colour, used sparingly (the snake,
-                         this month, the current streak, "in progress")
-  Cobalt Green  #96d1aa  and Lemon Yellow: the site's third and fourth
-                         accents; the README needs only two
+  lime  #c6ff4d  data (calendar, bars, chips, drawings), the section marks
+  cyan  #4dd9ff  the one signal colour, used sparingly (the snake, this
+                 month, the current streak, "in progress")
 
-Light mode uses the book's Blue and Burnt Sienna exactly. On the dark page
-they keep the book's hue and chroma and are raised in OKLCH lightness, so
-every colour passes WCAG contrast on GitHub's light (#ffffff) and dark
-(#0d1117) pages: text 4.5:1 or more, marks 3:1 or more. Blue and sienna
-stay apart under protan, deutan and tritan simulation (OKLab ΔE 21 or
-more). Greys lean towards the blue, and the ink is a blue-black, not pure
-black. Charts never rely on colour alone: every bar carries a label.
+Dark mode uses lime and cyan as they are. Neither can be read on white, so
+light mode keeps their hues and darkens them in OKLCH lightness: lime to a
+deep green, cyan to a sea blue. Every colour passes WCAG contrast on
+GitHub's light (#ffffff) and dark (#0d1117) pages: text 4.5:1 or more,
+marks 3:1 or more. Lime and cyan differ in hue and lightness, so they stay
+apart under protan, deutan and tritan simulation (OKLab ΔE 14 or more).
+Greys are neutral. Charts never rely on colour alone: every bar carries a
+label.
 
 Images have no background: they sit on GitHub's own page colour. `page`
 is that colour, used for cut-outs and halos.
@@ -38,9 +35,9 @@ class Theme:
     rule: str    # hairlines, chip borders
     empty: str   # empty cells and tracks
     page: str
-    primary: str       # Wada Blue: data, >= 3:1 on its page
-    primary_text: str  # Blue for small text, >= 4.5:1 on its page
-    signal: str        # Wada Burnt Sienna: the one signal colour, >= 3:1 on its page
+    primary: str       # lime: data, >= 3:1 on its page
+    primary_text: str  # lime for small text, >= 4.5:1 on its page
+    signal: str        # cyan: the one signal colour, >= 3:1 on its page
 
     def tint(self, colour: str, amount: float) -> str:
         """Mix `colour` towards this theme's page colour (amount 1 = colour)."""
@@ -52,14 +49,14 @@ class Theme:
 
 
 THEMES = {
-    # Wada No. 333 as printed: Blue #006eb8 (5.35:1), Burnt Sienna #ae5224 (5.21:1)
-    "light": Theme("light", ink="#121a25", muted="#58616f", mark="#8c94a0", rule="#dfe3ea",
-                   empty="#eff3f9", page=PAGE["light"],
-                   primary="#006eb8", primary_text="#006eb8", signal="#ae5224"),
-    # the same hues lifted: Blue L.66 (6.1:1), text L.76 (8.9:1), sienna L.66 (5.8:1)
-    "dark": Theme("dark", ink="#e8edf5", muted="#a2acb9", mark="#697484", rule="#273140",
-                  empty="#151c26", page=PAGE["dark"],
-                  primary="#3f97e5", primary_text="#6bb7ff", signal="#d47548"),
+    # lime L.50 (5.8:1) and cyan L.62 (3.5:1), darkened from the dark-mode values
+    "light": Theme("light", ink="#121212", muted="#5c5c5c", mark="#8f8f8f", rule="#e3e3e3",
+                   empty="#f1f2f0", page=PAGE["light"],
+                   primary="#526f04", primary_text="#526f04", signal="#0195b4"),
+    # lime #c6ff4d (16:1) and cyan #4dd9ff (11:1), as they are
+    "dark": Theme("dark", ink="#f5f5f5", muted="#a3a3a3", mark="#5e5e5e", rule="#262626",
+                  empty="#161816", page=PAGE["dark"],
+                  primary="#c6ff4d", primary_text="#c6ff4d", signal="#4dd9ff"),
 }
 
 
