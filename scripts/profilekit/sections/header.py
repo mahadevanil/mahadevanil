@@ -1,11 +1,11 @@
-"""Header: name, title, location and the contribution calendar with a snake."""
+"""Header: name, title, location and the contribution calendar with a ship that shoots it."""
 
 from ..layout import CALENDAR_WEEKS, WIDTHS, full_size
 from ..glyphs import measure
 from ..svg import Canvas, num
 from ..theme import Theme
 from . import MONTH_NAMES, MONTHS, Context, Image, plural, spoken
-from .snake import animate
+from .shooter import LANE, animate, draw_score
 
 PIN = "M0 0C-1.6-3.3-5-5.7-5-9a5 5 0 0 1 10 0c0 3.3-3.4 5.7-5 9z"
 
@@ -44,7 +44,7 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     c.text(0, 15, kicker, kick_px, t.primary_text, "mono", tracking=0.02, extra=' class="fd"')
 
     # Name: as large as fits. On load it is wiped in left to right behind an
-    # cyan caret, like a display booting; at rest it is simply there.
+    # seal-red caret, like a display booting; at rest it is simply there.
     name_px = NAME_PX[size]
     while measure(p["name"], name_px, "display", -0.025) > W and name_px > 20:
         name_px -= 1
@@ -66,7 +66,7 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
                f"@keyframes caret{{from{{opacity:1;transform:translateX(0)}}"
                f"88%{{opacity:1}}to{{opacity:0;transform:translateX({num(nw + 30)}px)}}}}")
 
-    # Facts in one row with cyan dots between them, wrapping when needed.
+    # Facts in one row with seal-red dots between them, wrapping when needed.
     c.add('<g class="up">')
     y = _facts(c, y + (36 if size == "wide" else 30), list(p.get("facts", [])), p["location"],
                15 if size == "wide" else 14 if size == "mid" else 13, W, t)
@@ -94,24 +94,25 @@ def draw(ctx: Context, size: str, t: Theme) -> str:
     top = month_y + 9
     _month_labels(c, weeks, pitch, gap, month_y, t)
 
-    cells = []  # (col, row, x, y, level)
+    cells = []  # (col, row, x, y, level, count)
     for col, week in enumerate(weeks):
-        for row, _, _, level in week:
+        for row, _, count, level in week:
             x, yy = col * pitch + gap / 2, top + row * pitch + gap / 2
-            cells.append((col, row, x, yy, level))
+            cells.append((col, row, x, yy, level, count))
     levels = t.levels()
-    eaten, snake = animate(c, cells, len(weeks), pitch, cell, top, size, t)
+    eaten, ship, run = animate(c, cells, len(weeks), pitch, cell, top, size, t)
     radius = cell * 0.22
-    for i, (_, _, x, yy, level) in enumerate(cells):
+    for i, (_, _, x, yy, level, _) in enumerate(cells):
         if i in eaten:  # empty cell underneath, coloured cell fades out on top
             c.rect(x, yy, cell, cell, levels[0], r=radius)
             c.rect(x, yy, cell, cell, levels[level], r=radius, extra=f' class="e e{eaten[i]}"')
         else:
             c.rect(x, yy, cell, cell, levels[level], r=radius)
-    c.add(snake)
+    c.add(ship)
 
-    fy = top + 7 * pitch + 22
+    fy = top + (7 + LANE) * pitch + 18
     foot_px = 13 if size != "narrow" else 12.5
+    draw_score(c, run, 0, fy, foot_px, t)
     _legend(c, W - _legend_width(foot_px), fy, foot_px, levels, t)
     c.height = fy + 22
 
