@@ -33,6 +33,9 @@ FACES = {
 }
 
 
+STAND_INS = {"\u03bc": "\u00b5"}   # Greek mu -> micro sign
+
+
 def _num(v: float) -> str:
     return str(int(v)) if float(v).is_integer() else f"{v:.1f}"
 
@@ -103,8 +106,13 @@ class Face:
                     self._tnum.update(st.mapping)
 
     def glyph(self, ch: str) -> str:
-        """Glyph name for a character; unknown characters draw as '?'."""
-        return self.cmap.get(ord(ch)) or self.cmap[ord("?")]
+        """Glyph name for a character; unknown characters draw as '?'.
+        A look-alike stands in where the font lacks a character (Space
+        Grotesk has the micro sign but not the Greek mu)."""
+        for c in (ch, STAND_INS.get(ch, ch)):
+            if ord(c) in self.cmap:
+                return self.cmap[ord(c)]
+        return self.cmap[ord("?")]
 
     def advance(self, name: str) -> int:
         return self.hmtx[name][0]
