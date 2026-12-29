@@ -11,8 +11,8 @@ font's own GPOS kerning (so "Wa" or "To" in a large heading closes up the
 way the type designer drew it), and figures can be set tabular, from its
 `tnum` substitutions, so numbers in a row line up.
 
-Fonts: Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono, SIL Open
-Font License 1.1 (see assets/fonts/OFL-*.txt).
+Fonts: Space Grotesk and JetBrains Mono, the same faces as my portfolio
+site, SIL Open Font License 1.1 (see assets/fonts/OFL-*.txt).
 """
 
 from functools import lru_cache
@@ -26,10 +26,10 @@ FONT_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 
 # face key -> (file, weight). The key's first letter prefixes glyph ids.
 FACES = {
-    "text": ("AtkinsonHyperlegibleNext[wght].ttf", 400),
-    "bold": ("AtkinsonHyperlegibleNext[wght].ttf", 700),
-    "display": ("AtkinsonHyperlegibleNext[wght].ttf", 800),
-    "mono": ("AtkinsonHyperlegibleMono[wght].ttf", 500),
+    "text": ("SpaceGrotesk[wght].ttf", 400),
+    "bold": ("SpaceGrotesk[wght].ttf", 600),
+    "display": ("SpaceGrotesk[wght].ttf", 700),
+    "mono": ("JetBrainsMono[wght].ttf", 500),
 }
 
 
