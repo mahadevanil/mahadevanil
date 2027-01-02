@@ -47,9 +47,9 @@ links:
     label: Stack Overflow
     handle: mahadev-anil
     url: https://stackoverflow.com/users/22573471/mahadev-anil
-  # To update the resume without changing this link, replace the file in
-  # Drive (Manage versions > Upload new version) instead of uploading anew.
+  # The resume is served by the portfolio site (public/ in that repo). To
+  # update it, replace the PDF there under the same name; this link stays.
   - icon: resume
     label: Resume
-    handle: PDF on Google Drive
-    url: https://drive.google.com/file/d/1z-H50hhAVrygLk_UalTDqLpgFKc4ctbx/view?usp=sharing
+    handle: PDF, updated Jan 2027
+    url: https://mahadev-k-anil.vercel.app/Mahadev_K_Anil_Resume.pdf

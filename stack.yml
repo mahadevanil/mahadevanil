@@ -1,7 +1,8 @@
-# "Stack" chips, grouped. Order here is order on the page.
-- group: LLMs & agents
-  tools: [PyTorch, Hugging Face, vLLM, LangChain, RAG, Vertex AI]
+# "Stack" chips, grouped. Order here is order on the page. Kept in step
+# with the resume's Technical Skills.
 - group: ML
-  tools: [scikit-learn, XGBoost, pandas]
+  tools: [PyTorch, Transformers, LoRA/QLoRA, ONNX, scikit-learn]
+- group: LLMs & agents
+  tools: [LangGraph, MCP, Vertex AI, Gemini API, Tree-sitter]
 - group: Engineering
-  tools: [Python, C, Dart/Flutter, FastAPI, Docker, GitHub Actions, GCP]
+  tools: [Python, Dart/Flutter, FastAPI, PostgreSQL, Docker, CI/CD]
